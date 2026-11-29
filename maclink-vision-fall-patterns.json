@@ -1,0 +1,76 @@
+{
+  "versao": "1.0.0",
+  "categoria": "quedas_simuladas",
+  "aviso": "Eventos simulados. NAO representam queda real. NAO usar como limite clinico.",
+  "padroes": [
+    {
+      "id": "F01", "baseado_em": "E02",
+      "nome": "Queda da cadeira - visao frontal",
+      "perspectiva": "frontal",
+      "quadril_y_range": [0.220, 0.589],
+      "tronco_range_graus": [-55.6, 13.1],
+      "caracteristicas_temporais": {
+        "variacao_quadril_normalizada": 0.369,
+        "inclinacao_maxima_absoluta_graus": 55.6,
+        "perda_tracking_frames": 13,
+        "quadros_validos_totais": "19 de 32",
+        "nota": "Muitos quadros invalidos nesta vista. Perda intercalada."
+      }
+    },
+    {
+      "id": "F02", "baseado_em": "E03",
+      "nome": "Queda da cadeira - perfil lateral",
+      "perspectiva": "lateral",
+      "quadril_y_range": [0.509, 0.739],
+      "tronco_range_graus": [-80.3, 26.9],
+      "caracteristicas_temporais": {
+        "variacao_quadril_normalizada": 0.230,
+        "inclinacao_maxima_absoluta_graus": 80.3,
+        "perda_tracking_frames": 0,
+        "quadros_validos_totais": "32 de 32",
+        "nota": "Vista lateral captura angulo real (80.3). Vista frontal (F01) captura so 55.6. Nao somar."
+      }
+    },
+    {
+      "id": "F03", "baseado_em": "E07",
+      "nome": "Queda em pe para o chao",
+      "quadril_y_range": [0.498, 0.666],
+      "tronco_range_graus": [-7.4, 78.6],
+      "caracteristicas_temporais": {
+        "variacao_quadril_normalizada": 0.168,
+        "inclinacao_maxima_absoluta_graus": 78.6,
+        "perda_tracking_frames": 3,
+        "quadros_validos_totais": "29 de 32",
+        "persistencia_tronco_acima_56_graus_s": 4.75,
+        "nota": "Tronco permanece acima de 56 graus por quase 5 segundos. Persistencia e o sinal mais forte deste experimento."
+      }
+    },
+    {
+      "id": "F04", "baseado_em": "E11",
+      "nome": "Cai da cama ao tentar se levantar",
+      "quadril_y_range": [0.368, 0.722],
+      "tronco_range_graus": [-61.0, 13.3],
+      "caracteristicas_temporais": {
+        "variacao_quadril_normalizada": 0.354,
+        "inclinacao_maxima_absoluta_graus": 61.0,
+        "perda_tracking_frames": 8,
+        "quadros_validos_totais": "24 de 32",
+        "direcao_quadril": "SOBE no final (0.368 -> 0.722)",
+        "nota": "DIRECAO OPOSTA das outras quedas. Prova que 'quadril desce = queda' nao e universal."
+      }
+    }
+  ],
+  "resumo_comparativo": {
+    "queda_quadril_y_minimo_global": 0.220,
+    "queda_quadril_y_maximo_global": 0.739,
+    "queda_tronco_minimo_global": -80.3,
+    "queda_tronco_maximo_global": 78.6,
+    "queda_perda_tracking_maxima_frames": 13,
+    "queda_persistencia_tronco_maxima_s": 4.75
+  },
+  "sobreposicao_com_normal": {
+    "quadril_y_range_sobreposto": [0.498, 0.739],
+    "tronco_graus_sobreposto": [-59.0, 23.8],
+    "nota": "Amplitude de sobreposicao entre normal e queda prova que NENHUM sinal isolado (quadril, angulo, confianca) discrimina. Classificacao so pode ser temporal multi-sinal."
+  }
+}
