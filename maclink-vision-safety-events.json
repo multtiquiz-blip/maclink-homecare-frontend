@@ -1,0 +1,29 @@
+{
+  "versao": "1.0.0",
+  "categoria": "eventos_distintos_de_seguranca",
+  "eventos": [
+    {
+      "id": "S01", "baseado_em": "E04",
+      "nome": "Engasgo",
+      "quadril_y_range": [0.559, 0.591],
+      "tronco_range_graus": [-14.8, 6.6],
+      "confianca_media": 0.541,
+      "quadros_analisados": 25,
+      "quadros_validos": 25,
+      "caracteristicas_temporais": {
+        "variacao_quadril_normalizada": 0.032,
+        "inclinacao_maxima_absoluta_graus": 14.8,
+        "perda_tracking_frames": 0
+      }
+    }
+  ],
+  "aviso_tecnico_critico": "MoveNet nao possui keypoint de garganta, laringe ou vias aereas. Esta serie registra quadril e tronco, mas NAO detecta engasgo. Nenhum dos 17 keypoints identifica obstrucao de vias aereas. A variacao de quadril (0.032) e amplitude de tronco (14.8) estao dentro do range de movimento normal. Conclusao tecnica: MoveNet sozinho NAO e suficiente para engasgo.",
+  "requisitos_adicionais": [
+    "Audio: tosse, som de sufocamento, ausencia de fala",
+    "Contexto: alimentacao (maior falso positivo)",
+    "Movimento de maos a garganta pode ser analisado via punho_esq/pulso_dir e nariz como proxy geometrico (nao garante)",
+    "Confirmacao humana obrigatoria",
+    "Caminho de emergencia independente do reconhecimento visual"
+  ],
+  "estado": "documentado_nao_classificavel_por_movenet_sozinho"
+}
