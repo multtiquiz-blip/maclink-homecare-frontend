@@ -1,0 +1,55 @@
+{
+  "projeto": "MacLink Vision",
+  "versao_config": "1.0.0",
+  "data_geracao": "2026-11-29",
+  "escopo": "configuracao exclusiva da camera de vigilancia do paciente",
+  "aviso_privacidade": "NAO usar na camera de identificacao do cuidador. NAO processar audio. NAO gravar imagem ou video.",
+  "modelo": {
+    "nome": "MoveNet SinglePose Lightning",
+    "versao": "v4",
+    "runtime": "TensorFlow.js",
+    "runtime_versao": "4.17.0",
+    "backend_confirmado": "WebGL",
+    "entrada": { "shape": [1, 192, 192, 3], "dtype": "int32", "normalizacao": "nao aplicada alem do resize" },
+    "saida": { "shape": [1, 1, 17, 3], "dtype": "float32" },
+    "keypoints": {
+      "total": 17,
+      "nomes": ["nariz","olho_esq","olho_dir","orelha_esq","orelha_dir","ombro_esq","ombro_dir","cotovelo_esq","cotovelo_dir","pulso_esq","pulso_dir","quadril_esq","quadril_dir","joelho_esq","joelho_dir","tornozelo_esq","tornozelo_dir"],
+      "formato_por_ponto": ["y","x","score"],
+      "coordenadas": "normalizadas 0..1"
+    }
+  },
+  "inferencia": {
+    "intervalo_amostragem_s": 0.25,
+    "frequencia_hz": 4,
+    "confianca_minima_uso": 0.30,
+    "confianca_perda_deteccao": 0.15,
+    "perda_keypoints_significado": "ausencia de evidencia, NUNCA evidencia de queda"
+  },
+  "metricas": {
+    "quadril_y": { "fonte": "media das coordenadas Y dos quadris esquerdo e direito", "range_normalizado": [0, 1] },
+    "tronco_graus": { "formula": "atan2(dx*largura_imagem, dy*altura_imagem) * 180 / PI", "correcao_aspect_ratio": "obrigatoria", "convencao_sinal": "depende da orientacao dos pontos; comparar pelo valor absoluto" }
+  },
+  "calibracao": {
+    "estado": "experimental",
+    "base_dados": "11 experimentos em video, nov 2026",
+    "limiar_definitivo_queda": null,
+    "limiar_definitivo_permanencia_baixa": null,
+    "limiar_definitivo_confianca": null,
+    "motivo": "dados insuficientes para limiar clinico. Classificacao deve ser temporal e multi-sinal."
+  },
+  "limitacoes_conhecidas": [
+    "4 fps insuficiente para pico de velocidade de queda (dados captados a 0.25s/amostra)",
+    "Visao frontal perde informacao angular (ver E02: 19 quadros validos de 32)",
+    "Visao frontal do E05 mostra tronco quase reto durante levantar do sofa (-3.7 a 2.9) — angulo nao discrimina nesta vista",
+    "Perda de tracking ocorre em queda (E02, E07) e em movimento normal (E08) — nao e sinal isolado",
+    "Confianca media varia de 0.450 (E02) a 0.658 (E07), sem separacao clara por classe",
+    "MoveNet nao tem keypoint de garganta/laringe — engasgo exige outra modalidade"
+  ],
+  "referencias": {
+    "experimentos": "maclink-vision-experiments.json",
+    "padroes_normais": "maclink-vision-normal-patterns.json",
+    "padroes_queda": "maclink-vision-fall-patterns.json",
+    "eventos_seguranca": "maclink-vision-safety-events.json"
+  }
+}
