@@ -1,0 +1,94 @@
+{
+  "versao": "1.0.0",
+  "categoria": "movimentos_normais_referencia",
+  "aviso": "Padroes de referencia. NAO usar como limite clinico. Videos curtos e unicos.",
+  "padroes": [
+    {
+      "id": "N01", "baseado_em": "E01",
+      "nome": "Levantar da cadeira",
+      "quadril_y_range": [0.468, 0.596],
+      "tronco_range_graus": [-37.9, 14.2],
+      "caracteristicas_temporais": {
+        "variacao_quadril_normalizada": 0.128,
+        "inclinacao_maxima_absoluta_graus": 37.9,
+        "direcao_quadril_durante_acao": "desce no inicio (0.596 -> 0.468) e volta a subir",
+        "perda_tracking_frames": 0,
+        "permanencia_posicao_baixa_s": 0
+      }
+    },
+    {
+      "id": "N02", "baseado_em": "E05",
+      "nome": "Levantar do sofa - vista frontal",
+      "perspectiva": "frontal",
+      "quadril_y_range": [0.327, 0.484],
+      "tronco_range_graus": [-3.7, 2.9],
+      "caracteristicas_temporais": {
+        "variacao_quadril_normalizada": 0.157,
+        "inclinacao_maxima_absoluta_graus": 3.7,
+        "direcao_quadril_durante_acao": "desce continuamente (0.484 -> 0.327)",
+        "perda_tracking_frames": 0,
+        "nota": "Angulo do tronco irrelevante nesta vista. Nao discrimina nada."
+      }
+    },
+    {
+      "id": "N03", "baseado_em": "E06",
+      "nome": "Sentar no sofa",
+      "quadril_y_range": [0.488, 0.595],
+      "tronco_range_graus": [-3.1, 23.8],
+      "caracteristicas_temporais": {
+        "variacao_quadril_normalizada": 0.107,
+        "inclinacao_maxima_absoluta_graus": 23.8,
+        "direcao_quadril_durante_acao": "oscila, termina alto",
+        "perda_tracking_frames": 0
+      }
+    },
+    {
+      "id": "N04", "baseado_em": "E08",
+      "nome": "Caminhar com bengala e enfermeira",
+      "quadril_y_range": [0.560, 0.920],
+      "tronco_range_graus": [2.8, 10.5],
+      "caracteristicas_temporais": {
+        "variacao_quadril_normalizada": 0.360,
+        "inclinacao_maxima_absoluta_graus": 10.5,
+        "direcao_quadril_durante_acao": "movimento amplo",
+        "perda_tracking_frames": 20,
+        "duracao_perda_s": 5.0,
+        "nota": "CASO CRITICO. 20 quadros consecutivos sem deteccao em movimento normal. Quadril Y maximo (0.920) maior que em qualquer queda simulada. Perda de tracking e quadril alto NAO sao sinais de queda."
+      }
+    },
+    {
+      "id": "N05", "baseado_em": "E09",
+      "nome": "Acordar, espreguicar e sentar na cama",
+      "quadril_y_range": [0.704, 0.943],
+      "tronco_range_graus": [-47.7, 1.8],
+      "caracteristicas_temporais": {
+        "variacao_quadril_normalizada": 0.239,
+        "inclinacao_maxima_absoluta_graus": 47.7,
+        "direcao_quadril_durante_acao": "oscila muito alto",
+        "perda_tracking_frames": 7,
+        "nota": "CASO CRITICO. Quadril Y maximo de TODO o conjunto (0.943). Tronco atinge -47.7 graus. Se quadril alto isolado fosse queda, este video normal seria queda."
+      }
+    },
+    {
+      "id": "N06", "baseado_em": "E10",
+      "nome": "Levantar da cama e permanecer sentado",
+      "quadril_y_range": [0.372, 0.497],
+      "tronco_range_graus": [-59.0, 11.2],
+      "caracteristicas_temporais": {
+        "variacao_quadril_normalizada": 0.125,
+        "inclinacao_maxima_absoluta_graus": 59.0,
+        "direcao_quadril_durante_acao": "baixo, oscila",
+        "perda_tracking_frames": 0,
+        "nota": "Angulo de -59 graus em movimento normal. Nao discrimina."
+      }
+    }
+  ],
+  "resumo_comparativo": {
+    "normal_quadril_y_minimo_global": 0.327,
+    "normal_quadril_y_maximo_global": 0.943,
+    "normal_tronco_minimo_global": -59.0,
+    "normal_tronco_maximo_global": 23.8,
+    "normal_perda_tracking_maxima_frames": 20,
+    "normal_variacao_quadril_maxima": 0.360
+  }
+}
