@@ -339,18 +339,6 @@ table.pl td{display:block;border:2px solid var(--ln);border-radius:0!important;b
 table.pl td:first-child{border-radius:12px 12px 0 0!important}table.pl td:last-child{border-radius:0 0 12px 12px!important;border-bottom:2px solid var(--ln)}
 table.pl td::before{content:attr(data-l);display:block;font-size:14px;color:var(--t3);font-weight:700}
 .pvFrame{height:60vh}}
-@media print{
-.topo,.fx,.ab,.md,.fl2,.gv,#lgScreen,.br,.lg2,button,select,input,textarea,.ac,.sg,.np,.fr,.pvTabs{display:none!important}
-body,html{display:block!important;height:auto!important;overflow:visible!important;background:#FFF!important}
-main{display:block!important;overflow:visible!important;padding:0!important}
-.tl{display:none!important}#s-relatorio{display:block!important}
-body.ev-print #s-evolucao{display:block!important}body.ev-print #s-relatorio{display:none!important}
-#s-relatorio .cl{grid-template-columns:1fr!important}
-#s-relatorio .cd,#s-evolucao .cd{border:0!important;padding:0!important;margin:0 0 12pt 0!important;box-shadow:none!important}
-#previaTxt,.bl{font-family:'Courier New',Consolas,monospace!important;font-size:8.6pt!important;line-height:1.45!important;white-space:pre-wrap!important;background:#FFF!important;border:0!important;padding:0!important;max-height:none!important;overflow:visible!important;color:#111!important}
-.relScroll{max-height:none!important;overflow:visible!important;border:0!important}
-.relTab{font-size:9pt!important}.relTab th{background:#EEE!important;color:#111!important;position:static!important}
-@page{size:A4;margin:15mm 13mm}}
 </style>
 <!-- ===== FIM: ESTILOS E INTERFACE ===== -->
 </head>
@@ -529,7 +517,7 @@ body.ev-print #s-evolucao{display:block!important}body.ev-print #s-relatorio{dis
 
 <!-- ===== INÍCIO: RELATÓRIOS E EVOLUÇÃO — TELA ===== -->
 <section class="tl" id="s-evolucao"><div class="cb"><h1>Evolução clínica do paciente</h1><p>Gráficos de linha para acompanhamento médico. São exibidas somente medições realmente registradas, com data, hora e unidade.</p></div>
-<div class="cd"><div class="fr" style="align-items:end"><label class="rt" style="margin:0">Período<select class="cp" id="evPeriodo"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option></select></label><label class="rt" style="margin:0">Indicador<select class="cp" id="evMetrica"><option value="pressao">Pressão arterial</option><option value="oxigenio">Saturação de oxigênio (SpO₂)</option><option value="temperatura">Temperatura</option><option value="dextro">Glicemia</option><option value="pulso">Frequência cardíaca</option><option value="dor">Dor (0 a 10)</option></select></label><button class="b co pq" id="bEvPrint">Imprimir / Salvar em PDF</button></div>
+<div class="cd"><div class="fr" style="align-items:end"><label class="rt" style="margin:0">Período<select class="cp" id="evPeriodo"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option></select></label><label class="rt" style="margin:0">Indicador<select class="cp" id="evMetrica"><option value="pressao">Pressão arterial</option><option value="oxigenio">Saturação de oxigênio (SpO₂)</option><option value="temperatura">Temperatura</option><option value="dextro">Glicemia</option><option value="pulso">Frequência cardíaca</option><option value="dor">Dor (0 a 10)</option></select></label></div>
 <div class="rs" id="evResumo" style="margin-top:12px"></div><div id="evGraf" style="margin-top:12px"></div><div id="evTabela" style="margin-top:12px"></div>
 <p class="nt i">A linha conecta medições registradas. Dias sem medição ficam sem ponto e sem preenchimento. Ausência de registro não significa normalidade. Este gráfico apoia a avaliação profissional e não faz diagnóstico.</p></div></section>
 
@@ -541,9 +529,9 @@ body.ev-print #s-evolucao{display:block!important}body.ev-print #s-relatorio{dis
 <label class="rt" for="motivo">Finalidade desta cópia</label><select id="motivo" class="cp"><option>Para a família</option><option>Para o médico</option><option>Para a coordenação</option><option>Arquivo da unidade</option></select>
 <label class="sw"><span class="tg"><input type="checkbox" id="marca" checked><i></i></span>Marca de água com quem emitiu</label>
 <p class="nt i" id="relRegra"></p></div>
-<div class="cd np hl"><h2>2. Prévia, download e impressão</h2>
-<div class="ac"><button class="b rx" id="bPrevia">Ver prévia</button><button class="b pri" id="bBaixar">Baixar PDF</button><button class="b co" id="bImprimir">Imprimir</button></div>
-<p class="nt i">Três ações independentes. Baixar gera o arquivo <strong>.pdf</strong>. Imprimir abre o diálogo do sistema. A prévia é o mesmo arquivo que será baixado.</p>
+<div class="cd np hl"><h2>2. Prévia e download</h2>
+<div class="ac"><button class="b rx" id="bPrevia">Ver prévia</button><button class="b pri" id="bBaixar">Baixar PDF</button></div>
+<p class="nt i">A prévia e o download usam o mesmo arquivo PDF gerado para o período selecionado.</p>
 <div class="pp2" id="pags"></div><p class="nt i" id="estPdf"></p></div>
 <div class="cd np"><h2>3. Enviar o documento</h2><div id="dests" style="margin-top:11px"></div>
 <button class="b co lg" id="bNovoDest">Adicionar destinatário</button>
@@ -565,7 +553,7 @@ body.ev-print #s-evolucao{display:block!important}body.ev-print #s-relatorio{dis
 <iframe id="pvFrame" title="Prévia do relatório em PDF" style="width:100%;height:min(72vh,760px);border:0;display:block;background:#525659"></iframe></div>
 <pre class="bl hide" id="pvTxt" style="max-height:min(72vh,760px)"></pre>
 <p class="nt i" id="pvInfo"></p>
-<div class="ac" style="margin-top:11px"><button class="b pri" id="bBaixar2">Baixar este PDF</button><button class="b co" id="bImprimir2">Imprimir</button><button class="b co" data-fechar="mdPrevia">Fechar</button></div>
+<div class="ac" style="margin-top:11px"><button class="b pri" id="bBaixar2">Baixar este PDF</button><button class="b co" data-fechar="mdPrevia">Fechar</button></div>
 <p class="ap">A prévia é o próprio arquivo que será baixado. Se o navegador não exibir o PDF na moldura, use a aba Texto estruturado ou toque em Baixar.</p>
 </div></div></div>
 <!-- ===== FIM: PRÉVIA DO DOCUMENTO ===== -->
@@ -1742,7 +1730,7 @@ function relDocId(){return sha(new TextEncoder().encode(pacAt+"|"+tipoRel+"|"+pe
 // ===== INÍCIO: INTEGRAÇÃO DO MOTOR ÚNICO DE PDF (window.MacLinkPDF) =====
 /* REGRA: o index.html NÃO desenha PDF. Ele (1) monta os dados com as funções de coleta
    que já existem (regsRel, responsaveisRel, evolucaoRel...) e (2) chama window.MacLinkPDF.
-   Existe UM só documento em memória (variável pdf). Prévia, download, impressão e
+   Existe UM só documento em memória (variável pdf). Prévia, download e
    compartilhamento usam exatamente esse objeto. Os botões são ligados UMA vez, na seção
    EVENTOS, por ON(...). O motor não liga clique nenhum. */
 function motorPdf(){return window.MacLinkPDF||null}
@@ -1833,9 +1821,6 @@ function abrirPrevia(){comDoc(mostrarPrevia)}
 function baixarPdf(){comDoc(function(r){motorPdf().salvarBlob(r.blob,r.nome);aud("pdf","Download "+r.nome);beep("ok");
 toast("PDF baixado: "+r.nome,"i",null,8000);
 var m=document.getElementById("mdPrevia");if(m&&m.classList.contains("on")&&!prevUrl)mostrarPrevia(r)})}
-function imprimirPdf(){comDoc(function(r){motorPdf().imprimir(r).then(function(x){aud("pdf","Impressão ("+x.metodo+") "+r.nome);
-toast(x.metodo==="iframe"?"Abrindo a impressão do PDF.":x.metodo==="aba"?"PDF aberto em outra aba. Use Imprimir do leitor de PDF.":
-"O navegador bloqueou a janela de impressão. O PDF foi baixado: abra o arquivo e imprima.","i",null,9000)})})}
 /* usado também pelo .ics da agenda de visitas */
 function baixarBlob(b,n){var M=motorPdf();if(!M){toast("O módulo de arquivos não carregou. Recarregue a página.","dg");return null}return M.salvarBlob(b,n)}
 
@@ -1877,10 +1862,10 @@ SH("relCfg",'<p class="ap"><strong>'+E(c.nome)+'</strong> · '+E(periodoTexto())
 var fe="";if(tipoRel==="plantao"){fe=ps.length?ps.length+" plantão(ões) fechado(s) e assinado(s) neste dia de cuidado.":"Nenhum plantão fechado neste dia de cuidado. O fechamento só existe depois que o plantão é encerrado e assinado.";
 if(plAb())fe+=" Há um plantão aberto: ele só entra no fechamento depois de assinado."}
 SH("estFech",fe?'<p class="nt '+(ps.length?"i":"a")+'">'+E(fe)+'</p>':"");
-ST("relRegra","Os cuidados aparecem pelo horário efetivo. A cuidadora é identificada por nome, telefone e turno de atuação. O documento não traz horário de entrada ou saída nem inventário. Prévia, download, impressão e envio usam o mesmo arquivo.");
-["bPrevia","bBaixar","bImprimir","bBaixar2","bImprimir2","bWaPdf","bMailPdf"].forEach(function(i){DS(i,!ok)});
+ST("relRegra","Os cuidados aparecem pelo horário efetivo. A cuidadora é identificada por nome, telefone e turno de atuação. O documento não traz horário de entrada ou saída nem inventário. Prévia, download e envio usam o mesmo arquivo.");
+["bPrevia","bBaixar","bBaixar2","bWaPdf","bMailPdf"].forEach(function(i){DS(i,!ok)});
 SH("pags",'<span class="g">'+E(c.nome)+'</span><span>'+rot.length+' registro(s)</span>'+(pdf?'<span class="g">'+pdf.paginas+(pdf.paginas===1?' página':' páginas')+'</span>':'<span class="w">PDF ainda não gerado</span>'));
-ST("estPdf",!ok?"Sem registros neste período: não há o que gerar.":pdf?"PDF pronto: "+pdf.nome+" · "+Math.round(pdf.bytes/1024)+" KB. Prévia, download e impressão usam este mesmo arquivo.":"O PDF é gerado ao tocar em Ver prévia, Baixar PDF ou Imprimir, com os registros de agora.");
+ST("estPdf",!ok?"Sem registros neste período: não há o que gerar.":pdf?"PDF pronto: "+pdf.nome+" · "+Math.round(pdf.bytes/1024)+" KB. Prévia e download usam este mesmo arquivo.":"O PDF é gerado ao tocar em Ver prévia ou Baixar PDF, com os registros de agora.");
 ST("relRotAp",rot.length+" registro(s) em ordem de horário efetivo. O PDF contém todos.");
 SH("relRotina",rot.length?rot.map(function(r){return'<div class="rg"><span class="rgc"><strong>'+E(r.atividade)+' — <span style="color:'+E(r.cor)+'">'+E(r.resultado)+'</span></strong><span>'+E(r.detalhe)+(r.detalhe?" · ":"")+E(r.autor)+(r.corrigido?" · corrigido":"")+'</span></span><span class="rgh">'+E(r.hora)+'</span></div>'}).join(""):'<p class="vz2">Nenhum registro neste período.</p>');
 SW("cdSinais",sin.length>0);
@@ -1911,7 +1896,7 @@ try{pacAt="p2";D.plantoes=[];
 t("blob é PDF real (%PDF- e application/pdf)",function(){D.registros=mk(8);var r=build("dia"),b=new Uint8Array(r.doc.output("arraybuffer")),h=String.fromCharCode(b[0],b[1],b[2],b[3],b[4]);
 if(h!=="%PDF-")return"cabeçalho="+h;if(r.blob.type!=="application/pdf")return"tipo="+r.blob.type;return r.bytes>1500?true:"tamanho "+r.bytes});
 t("nome do arquivo termina em .pdf",function(){D.registros=mk(3);var r=build("dia");return/^maclink-[a-z0-9-]+-diario-\d{4}-\d{2}-\d{2}\.pdf$/.test(r.nome)?true:"nome="+r.nome});
-t("primitivas de saída existem",function(){return["salvarBlob","imprimir","compartilhar","podeCompartilhar","urlPrevia"].every(function(k){return typeof M[k]==="function"})||"faltando"});
+t("primitivas de saída existem",function(){return["salvarBlob","compartilhar","podeCompartilhar","urlPrevia"].every(function(k){return typeof M[k]==="function"})||"faltando"});
 t("diário curto: primeira página preenchida",function(){D.registros=mk(8);var r=build("dia");
 if(r.paginas>2)return"páginas="+r.paginas;if(r.paginas===1)return true;var a=r.areaUtil,f=(r.uso[0]-a[0])/(a[1]-a[0]);return f>=.6?true:"página 1 com "+Math.round(f*100)+"%"});
 t("nenhuma página (exceto a última) fica vazia",function(){D.registros=mk(150);var r=build("dia"),a=r.areaUtil,i;
@@ -2173,8 +2158,6 @@ save();fechar("mdCod");aud("codigo","Código usado");toast("Vinculado ao pacient
 /* RELATÓRIO — ações independentes. Registradas UMA ÚNICA VEZ, aqui. */
 ON("bPrevia",abrirPrevia);ON("pvTabDoc",function(){pvAba("doc")});ON("pvTabTxt",function(){pvAba("txt")});
 ON("bBaixar",baixarPdf);ON("bBaixar2",baixarPdf);
-ON("bImprimir",imprimirPdf);ON("bImprimir2",imprimirPdf);
-ON("bEvPrint",function(){rEvolucao();document.body.classList.add("ev-print");window.print();setTimeout(function(){document.body.classList.remove("ev-print")},900)});
 ON("bWaPdf",waPdf);ON("bMailPdf",mailPdf);
 ON("bCopiarLink",function(){var e=document.getElementById("linkWa"),t=e?e.textContent:"";
 if(t.indexOf("http")!==0){toast("Digite o WhatsApp primeiro.","ag");return}
@@ -2330,7 +2313,7 @@ t("sha256 vetor conhecido",function(){return sha(new TextEncoder().encode("abc")
 t("fralda não baixa automático",function(){var antes=est().filter(function(s){return s.liga==="fralda"}).map(function(s){return s.qtd}).join(",");baixa("fralda");var dep=est().filter(function(s){return s.liga==="fralda"}).map(function(s){return s.qtd}).join(",");return antes===dep||"baixou sem confirmação"});
 t("IDs únicos no documento",function(){var seen={},dup=[];$$("[id]").forEach(function(el){if(seen[el.id])dup.push(el.id);seen[el.id]=1});return dup.length===0||"duplicados: "+dup.join(",")});
 t("chave de armazenamento preservada",function(){return KEY==="maclink.v13"||"chave alterada"});
-t("PDF tem biblioteca ou fallback",function(){return !!(window.jspdf&&window.jspdf.jsPDF)||typeof window.print==="function"});
+t("motor PDF oferece carregamento da biblioteca",function(){return !!(window.jspdf&&window.jspdf.jsPDF)||typeof motorPdf().pronto==="function"});
 t("diário e plantão sem gráfico na config",function(){return REL_CFG.dia.grafico===false&&REL_CFG.plantao.grafico===false||"config errada"});
 t("semanal e mensal com gráfico",function(){return REL_CFG.semana.grafico===true&&REL_CFG.mes.grafico===true||"config errada"});
 var p=R.filter(function(x){return x.ok}).length;
@@ -2338,7 +2321,7 @@ var p=R.filter(function(x){return x.ok}).length;
 SH("listaTest",R.map(function(x){return'<div class="ts '+(x.ok?"ok":"no")+'"><strong>'+(x.ok?"OK ":"X ")+E(x.n)+'</strong><span>'+E(x.d)+'</span></div>'}).join(""));
 return R}
 /* TESTES DE RELATÓRIO — geram PDF real e inspecionam o conteúdo */
-// Testes de relatório substituídos pela suíte que usa MacLinkPDF 3.0.0.
+// Testes de relatório usam o motor MacLinkPDF 3.1.0.
 
 
 // ===== INÍCIO: AUTENTICAÇÃO — CONTROLADOR DE LOGIN =====
