@@ -1,396 +1,580 @@
 /* ============================================================
-   MacLink HomeCare — Motor PDF único
-   Versão 2.0.0 · 30/11/2026
-   Substitui o motor antigo. Fonte única de verdade.
+   MacLink HomeCare — Motor único de PDF
+   Versão 3.0.0
+
+   Responsabilidades deste arquivo:
+   - transformar um objeto de dados (montado pelo index.html) em UM documento PDF;
+   - oferecer as primitivas de prévia, download, impressão e compartilhamento
+     sempre sobre esse mesmo documento.
+
+   O que este arquivo NÃO faz (de propósito):
+   - não lê window.D, pacAt, tipoRel nem nenhuma variável do index.html;
+   - não faz getElementById, não liga eventos de clique, não mexe no DOM da tela.
+   Quem decide quando gerar e com quais dados é o index.html.
    ============================================================ */
-(function(){
+(function (global) {
 "use strict";
 
-var CFG = {
-  formato: "a4",
-  orientacao: "portrait",
-  unidade: "mm",
-  margem: { esq: 15, dir: 15, topo: 22, rodape: 18 },
-  fonte: "helvetica",
-  cores: {
-    primaria: [8, 37, 33],
-    secundaria: [26, 115, 101],
-    texto: [17, 17, 17],
-    cinza: [102, 102, 102],
-    linha: [191, 223, 216],
-    fundo: [250, 252, 251]
-  },
-  tamanho: { titulo: 18, sub: 11, secao: 12, corpo: 10, pequeno: 8.5, rodape: 8 }
+var VERSAO = "3.0.0";
+var URL_LOCAL = "/vendor/jspdf.umd.min.js";
+var URL_CDN = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+
+/* ---------- geometria (mm, A4 retrato) ---------- */
+var PG = { W: 210, H: 297, ML: 14, MR: 14, TOPO_CONT: 19, BOT: 280 };
+var LW = PG.W - PG.ML - PG.MR; /* largura útil: 182 mm */
+
+var C = {
+  esc: [8, 37, 33], prim: [19, 76, 68], sec: [26, 115, 101],
+  texto: [23, 35, 32], cinza: [97, 116, 111], linha: [217, 208, 188],
+  linhaClara: [229, 233, 231], faixa: [244, 249, 247], banda: [226, 239, 235],
+  ok: [22, 107, 63], dg: [163, 28, 21], ag: [135, 86, 0], branco: [255, 255, 255],
+  marca: [226, 234, 231]
 };
 
-function getD() { return window.D || window.E || {}; }
-function getPacAt() { return window.pacAt || (getD().pacientes && getD().pacientes[0] && getD().pacientes[0].id); }
-function getTipoRel() { return window.tipoRel || "dia"; }
-function getUsuarioAtual() {
-  var D = getD();
-  if (!D.sessao || !D.sessao.usuarioId) return null;
-  var us = D.usuarios || [];
-  for (var i=0;i<us.length;i++) if (us[i].id===D.sessao.usuarioId) return us[i];
-  return null;
+/* ---------- texto seguro para as fontes padrão do PDF (WinAnsi) ---------- */
+var SUBST = {
+  "\u2082": "2", "\u2265": ">=", "\u2264": "<=", "\u2192": "->", "\u2190": "<-",
+  "\u2713": "ok", "\u2717": "x", "\u2212": "-", "\u00A0": " ", "\u2009": " ",
+  "\u202F": " ", "\u200B": "", "\u200D": "", "\uFE0F": "", "\u2022": "-"
+};
+function san(s) {
+  s = String(s == null ? "" : s);
+  s = s.replace(/[\u2082\u2265\u2264\u2192\u2190\u2713\u2717\u2212\u00A0\u2009\u202F\u200B\u200D\uFE0F\u2022]/g,
+    function (c) { return SUBST[c]; });
+  /* mantém Latin-1 e os sinais WinAnsi usados no português; remove o resto (emoji etc.) */
+  return s.replace(/[^\u0009\u000A\u0020-\u007E\u00A0-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2026\u20AC]/g, "");
 }
-function getPaciente() {
-  var D = getD(), p = D.pacientes || [], id = getPacAt();
-  for (var i=0;i<p.length;i++) if (p[i].id===id) return p[i];
-  return p[0] || null;
+
+/* ---------- utilidades ---------- */
+function p2(n) { return String(n).padStart(2, "0"); }
+function dataBR(ts) { var d = new Date(ts); return p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear(); }
+function horaBR(ts) { var d = new Date(ts); return p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+function dataHoraBR(ts) { return dataBR(ts) + " " + horaBR(ts); }
+function chaveBR(k) { return String(k || "").split("-").reverse().join("/"); }
+function diaExtenso(k) {
+  var d = new Date(String(k) + "T12:00:00");
+  if (isNaN(d.getTime())) return chaveBR(k);
+  var s = d.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
-function getRegistros(tipo) {
-  var D = getD(), p = getPaciente(), r = D.registros || [];
-  if (!p) return [];
-  r = r.filter(function(x){ return (x.paciente===p.id || x.idoso_id===p.id) && !x.excluido; });
-  var agora = Date.now(), ini;
-  if (tipo === "dia") {
-    var d = new Date(); if (d.getHours()<6) d.setDate(d.getDate()-1);
-    ini = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 6, 0, 0).getTime();
-  } else if (tipo === "semana") {
-    ini = agora - 7*24*3600*1000;
-  } else if (tipo === "mes") {
-    ini = agora - 30*24*3600*1000;
-  } else {
-    ini = agora - 24*3600*1000;
+function numBR(v, dec) {
+  if (v === null || v === undefined || v === "" || !isFinite(v)) return "-";
+  return Number(v).toFixed(dec == null ? 0 : dec).replace(".", ",");
+}
+function slug(s) {
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "paciente";
+}
+function rgb(c) {
+  if (Array.isArray(c) && c.length === 3) return c;
+  var s = String(c || "").replace("#", "");
+  if (/^[0-9a-fA-F]{6}$/.test(s)) return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+  return C.texto;
+}
+function lh(tam) { return tam * 0.3528 * 1.28; } /* altura de linha em mm */
+
+var PAPEL = { cuidadora: "Cuidadora", enfermeiro: "Enfermeiro(a)", tecnico: "Técnico(a) de enfermagem",
+  auxiliar: "Auxiliar de enfermagem", familia: "Família", coordenacao: "Coordenação", extra: "Contato extra" };
+var TIPO_ARQ = { dia: "diario", semana: "semanal", mes: "mensal", plantao: "fechamento-plantao" };
+var TITULO = { dia: "RELATÓRIO ASSISTENCIAL DIÁRIO", semana: "RELATÓRIO ASSISTENCIAL SEMANAL",
+  mes: "RELATÓRIO ASSISTENCIAL MENSAL", plantao: "FECHAMENTO DE PLANTÃO" };
+
+/* ---------- jsPDF ---------- */
+function ctor() { return (global.jspdf && global.jspdf.jsPDF) ? global.jspdf.jsPDF : null; }
+function temJsPDF() { return !!ctor(); }
+var _carga = null;
+function carregarScript(src) {
+  return new Promise(function (ok, erro) {
+    var s = document.createElement("script");
+    s.src = src; s.async = true; s.onload = ok;
+    s.onerror = function () { erro(new Error("falha ao carregar " + src)); };
+    document.head.appendChild(s);
+  });
+}
+/* Garante o jsPDF: já presente (CDN do index.html) -> cópia local -> CDN. */
+function pronto() {
+  if (ctor()) return Promise.resolve();
+  if (_carga) return _carga;
+  _carga = carregarScript(URL_LOCAL)
+    .catch(function () { return carregarScript(URL_CDN); })
+    .then(function () { if (!ctor()) throw new Error("jsPDF indisponível mesmo após o carregamento."); })
+    .catch(function (e) { _carga = null; throw e; });
+  return _carga;
+}
+
+/* ---------- normalização dos dados recebidos ---------- */
+function arr(x) { return Array.isArray(x) ? x : []; }
+function norm(d) {
+  var o = {};
+  o.tipo = TITULO[d.tipo] ? d.tipo : "dia";
+  o.multi = !!d.multi;
+  o.periodo = String(d.periodo || "");
+  o.arquivoPeriodo = String(d.arquivoPeriodo || "");
+  o.geradoEm = d.geradoEm || Date.now();
+  o.emitidoPor = d.emitidoPor || null;
+  o.finalidade = String(d.finalidade || "");
+  o.marca = !!d.marca;
+  o.docId = String(d.docId || "");
+  o.paciente = d.paciente || {};
+  o.responsaveis = arr(d.responsaveis);
+  o.resumo = d.resumo || null;
+  o.comparativo = arr(d.comparativo);
+  o.evolucao = arr(d.evolucao);
+  o.medicacao = arr(d.medicacao);
+  o.sinais = arr(d.sinais);
+  o.cuidados = arr(d.cuidados);
+  o.ocorrencias = arr(d.ocorrencias);
+  o.anotacoes = arr(d.anotacoes);
+  o.obsProf = arr(d.obsProf);
+  o.correcoes = arr(d.correcoes);
+  o.pendencias = arr(d.pendencias);
+  o.mostraPendencias = !!d.mostraPendencias;
+  return o;
+}
+
+/* ============================================================
+   GERAÇÃO DO DOCUMENTO
+   ============================================================ */
+function gerar(dados) {
+  if (!dados || typeof dados !== "object") throw new Error("Dados do relatório ausentes.");
+  var J = ctor();
+  if (!J) throw new Error("Biblioteca jsPDF não carregada.");
+  var d = norm(dados), p = d.paciente;
+  var doc = new J({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+  var y = 0, pagina = 1, uso = {}, emit = {}, secoes = [], txt = [], zebra = 0;
+  var titulo = TITULO[d.tipo];
+  var geradoTxt = dataHoraBR(d.geradoEm);
+  var BOT = PG.BOT;
+
+  /* --- primitivas --- */
+  function T(s, x, yy, o) { s = san(s); doc.text(s, x, yy, o); (emit[pagina] = emit[pagina] || []).push(s); }
+  function fonte(est, tam, cor) {
+    doc.setFont("helvetica", est || "normal"); doc.setFontSize(tam);
+    var c = cor || C.texto; doc.setTextColor(c[0], c[1], c[2]);
   }
-  return r.filter(function(x){ return (x.ts||0) >= ini; }).sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
-}
-function fmtData(ts) {
-  if (!ts) return "—";
-  var d = new Date(ts);
-  return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
-}
-function fmtHora(ts) {
-  if (!ts) return "—";
-  var d = new Date(ts);
-  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
-}
-function fmtPeriodo(tipo) {
-  var hoje = fmtData(Date.now());
-  if (tipo==="dia") return "Dia de cuidado · 06:00 de hoje às 06:00 de amanhã · "+hoje;
-  if (tipo==="semana") return "Últimos 7 dias · até "+hoje;
-  if (tipo==="mes") return "Últimos 30 dias · até "+hoje;
-  return "Plantão encerrado · "+hoje;
-}
-function rotuloTipo(tipo) {
-  if (tipo==="dia") return "RELATÓRIO DIÁRIO";
-  if (tipo==="semana") return "RELATÓRIO SEMANAL";
-  if (tipo==="mes") return "RELATÓRIO MENSAL";
-  return "FECHAMENTO DE PLANTÃO";
-}
+  function usa(yy) { if (yy > (uso[pagina] || 0)) uso[pagina] = yy; }
+  function fill(c) { doc.setFillColor(c[0], c[1], c[2]); }
+  function draw(c, w) { doc.setDrawColor(c[0], c[1], c[2]); doc.setLineWidth(w || 0.2); }
+  function quebra(s, w, est, tam) { fonte(est || "normal", tam); return doc.splitTextToSize(san(s), w); }
 
-function compor(tipo) {
-  tipo = tipo || getTipoRel();
-  if (!window.jspdf || !window.jspdf.jsPDF) throw new Error("jsPDF não carregado");
-  var doc = new window.jspdf.jsPDF({ orientation: CFG.orientacao, unit: CFG.unidade, format: CFG.formato, compress: true });
-  var pw = doc.internal.pageSize.getWidth();
-  var ph = doc.internal.pageSize.getHeight();
-  var x = CFG.margem.esq;
-  var larg = pw - CFG.margem.esq - CFG.margem.dir;
-  var y = CFG.margem.topo;
-  var topoY = CFG.margem.topo;
-  var fimY = ph - CFG.margem.rodape;
-  var pagina = 1;
-
-  var pac = getPaciente(), usr = getUsuarioAtual(), regs = getRegistros(tipo);
-  var titulo = rotuloTipo(tipo);
-  var periodo = fmtPeriodo(tipo);
-  var gerado = new Date().toLocaleString("pt-BR");
-
-  function cabecalho() {
-    doc.setFillColor(8,37,33);
-    doc.rect(x, 8, larg, 1.2, "F");
-    doc.setFont(CFG.fonte, "bold");
-    doc.setFontSize(CFG.tamanho.titulo);
-    doc.setTextColor(8,37,33);
-    doc.text("MacLink HomeCare", x, 17);
-    doc.setFont(CFG.fonte, "normal");
-    doc.setFontSize(CFG.tamanho.sub);
-    doc.setTextColor(102,102,102);
-    doc.text(titulo, x, 23);
-    doc.text(periodo, x, 28);
-    doc.setFontSize(CFG.tamanho.rodape);
-    doc.text("Gerado em "+gerado, x + larg, 28, { align:"right" });
-    y = topoY + 8;
+  /* marca d'água: desenhada ANTES do conteúdo de cada página, em cinza muito claro */
+  function marcaDagua() {
+    if (!d.marca || !d.emitidoPor || !d.emitidoPor.nome) return;
+    var s = san("Emitido por " + d.emitidoPor.nome + " - " + geradoTxt);
+    fonte("bold", 17, C.marca);
+    var ang = 54, rad = ang * Math.PI / 180, w = doc.getTextWidth(s);
+    var cx = PG.W / 2, cy = PG.H / 2;
+    doc.text(s, cx - (w / 2) * Math.cos(rad), cy + (w / 2) * Math.sin(rad), { angle: ang });
   }
 
-  function rodape(pg) {
-    var yR = ph - CFG.margem.rodape + 4;
-    doc.setDrawColor(191,223,216);
-    doc.setLineWidth(0.3);
-    doc.line(x, yR, x+larg, yR);
-    doc.setFont(CFG.fonte, "normal");
-    doc.setFontSize(CFG.tamanho.rodape);
-    doc.setTextColor(102,102,102);
-    doc.text("Registro de cuidado · não é diagnóstico médico", x, yR+4);
-    doc.text("Página "+pg+" de "+paginaTotal, x+larg, yR+4, { align:"right" });
+  function cabecalhoP1() {
+    fill(C.esc); doc.rect(0, 0, PG.W, 24, "F");
+    fill(C.sec); doc.rect(0, 24, PG.W, 1.1, "F");
+    fonte("bold", 17, C.branco); T("MacLink HomeCare", PG.ML, 12.5);
+    fonte("normal", 8.5, [182, 218, 210]); T("cuidado registrado", PG.ML, 18);
+    fonte("bold", 11.5, C.branco); T(titulo, PG.W - PG.MR, 11.5, { align: "right" });
+    fonte("normal", 8.5, [182, 218, 210]); T(d.periodo, PG.W - PG.MR, 17.5, { align: "right", maxWidth: 120 });
+    y = 31; usa(25);
   }
-
-  var paginaTotal = 1;
-  var paginasConteudo = []; // guardaremos doc como está e atualizaremos no fim
-
+  function cabecalhoCont() {
+    fonte("bold", 8, C.prim); T("MacLink HomeCare", PG.ML, 9.5);
+    fonte("normal", 8, C.cinza);
+    T((p.nome || "") + " - " + titulo.charAt(0) + titulo.slice(1).toLowerCase(), PG.W - PG.MR, 9.5, { align: "right" });
+    draw(C.sec, 0.5); doc.line(PG.ML, 11.5, PG.W - PG.MR, 11.5);
+    y = PG.TOPO_CONT; usa(y);
+  }
   function novaPagina() {
-    // footer da página atual antes de sair
-    rodape(pagina);
-    doc.addPage();
-    pagina++;
-    cabecalho();
+    if (secoes.length) secoes[secoes.length - 1].fim = pagina;
+    doc.addPage(); pagina++; marcaDagua(); cabecalhoCont();
   }
+  function precisa(h) { if (y + h > BOT) { novaPagina(); return true; } return false; }
 
-  function fit(h) {
-    if (y + h > fimY) novaPagina();
-  }
-
-  function tituloSecao(txt) {
-    fit(10);
-    doc.setFont(CFG.fonte, "bold");
-    doc.setFontSize(CFG.tamanho.secao);
-    doc.setTextColor(8,37,33);
-    doc.text(txt, x, y);
-    y += 2;
-    doc.setDrawColor(191,223,216);
-    doc.setLineWidth(0.3);
-    doc.line(x, y, x+larg, y);
-    y += 5;
-  }
-
-  function par(chave, valor) {
-    fit(6);
-    doc.setFont(CFG.fonte, "bold");
-    doc.setFontSize(CFG.tamanho.corpo);
-    doc.setTextColor(8,37,33);
-    doc.text(chave+":", x, y);
-    doc.setFont(CFG.fonte, "normal");
-    doc.setTextColor(17,17,17);
-    doc.text(String(valor||"—"), x+42, y);
-    y += 5;
-  }
-
-  function texto(t, opts) {
-    opts = opts || {};
-    var tam = opts.tamanho || CFG.tamanho.corpo;
-    var cor = opts.cor || [17,17,17];
-    var lh = opts.lh || 4.5;
-    doc.setFont(CFG.fonte, opts.bold ? "bold" : "normal");
-    doc.setFontSize(tam);
-    doc.setTextColor(cor[0], cor[1], cor[2]);
-    var lines = doc.splitTextToSize(String(t||""), larg);
-    for (var i=0;i<lines.length;i++) {
-      fit(lh);
-      doc.text(lines[i], x, y);
-      y += lh;
-    }
-  }
-
-  function tabela(cols, rows, opts) {
-    opts = opts || {};
-    var totalCols = 0;
-    cols.forEach(function(c){ totalCols += c.largura; });
-    var escala = larg / totalCols;
-    var larguras = cols.map(function(c){ return c.largura * escala; });
-    var altCab = 7, altLinha = 6;
-
-    function drawCab() {
-      fit(altCab + altLinha);
-      doc.setFillColor(26,115,101);
-      doc.rect(x, y, larg, altCab, "F");
-      doc.setFont(CFG.fonte, "bold");
-      doc.setFontSize(CFG.tamanho.pequeno);
-      doc.setTextColor(255,255,255);
-      var cx = x;
-      cols.forEach(function(c,i){
-        doc.text(String(c.titulo||""), cx+1.5, y+altCab/2+1);
-        cx += larguras[i];
+  /* --- blocos --- */
+  function caixaInfo() {
+    var colW = (LW - 4) / 2, pad = 3, tam = 8.6, L = lh(tam), rotW = 30;
+    var perfil = d.emitidoPor ? (PAPEL[d.emitidoPor.perfil] || d.emitidoPor.perfil || "") : "";
+    var esq = [["Paciente", p.nome], ["Idade", p.idade ? p.idade + " anos" : ""], ["Quarto", p.quarto],
+      ["Alergias", p.alergia], ["Dieta", p.dieta], ["Situação", p.obs]];
+    var dir = [["Período", d.periodo],
+      ["Emitido por", d.emitidoPor ? d.emitidoPor.nome + (perfil ? " (" + perfil + ")" : "") : "Sem identificação"],
+      ["Finalidade", d.finalidade], ["Gerado em", geradoTxt], ["ID do documento", d.docId]];
+    function medir(lista) {
+      return lista.filter(function (r) { return r[1]; }).map(function (r) {
+        return { rot: r[0], ls: quebra(r[1], colW - 2 * pad - rotW, "normal", tam) };
       });
-      y += altCab;
     }
-
-    if (!rows.length) {
-      texto("Nenhum registro no período.", { cor:[102,102,102], tamanho:CFG.tamanho.pequeno });
-      return;
-    }
-
-    drawCab();
-    var zebra = 0;
-    rows.forEach(function(row){
-      var alturas = [];
-      var maxAlt = altLinha;
-      cols.forEach(function(c,i){
-        var ls = doc.splitTextToSize(String(row[i]||""), larguras[i]-3);
-        alturas.push(ls);
-        var ah = ls.length * 4 + 3;
-        if (ah > maxAlt) maxAlt = ah;
+    var a = medir(esq), b = medir(dir);
+    function alt(l) { var h = 0; l.forEach(function (r) { h += r.ls.length * L + 0.9; }); return h; }
+    var h = Math.max(alt(a), alt(b)) + 2 * pad - 0.9;
+    precisa(h + 2);
+    function coluna(l, x0) {
+      var yy = y + pad + L * 0.8;
+      l.forEach(function (r) {
+        fonte("bold", tam, C.prim); T(r.rot + ":", x0 + pad, yy);
+        fonte("normal", tam);
+        r.ls.forEach(function (s, i) { T(s, x0 + pad + rotW, yy + i * L); });
+        yy += r.ls.length * L + 0.9;
       });
-      if (y + maxAlt > fimY) { novaPagina(); drawCab(); }
-      if (zebra%2===1) {
-        doc.setFillColor(250,252,251);
-        doc.rect(x, y, larg, maxAlt, "F");
-      }
-      doc.setFont(CFG.fonte, "normal");
-      doc.setFontSize(CFG.tamanho.pequeno);
-      doc.setTextColor(17,17,17);
-      var cx = x;
-      for (var i=0;i<cols.length;i++) {
-        for (var k=0;k<alturas[i].length;k++) {
-          doc.text(alturas[i][k], cx+1.5, y+4+k*4);
-        }
-        cx += larguras[i];
-      }
-      doc.setDrawColor(229,229,229);
-      doc.setLineWidth(0.15);
-      doc.line(x, y+maxAlt, x+larg, y+maxAlt);
-      y += maxAlt;
-      zebra++;
+    }
+    fill(C.faixa); draw(C.linha, 0.25);
+    doc.roundedRect(PG.ML, y, colW, h, 1.2, 1.2, "FD");
+    doc.roundedRect(PG.ML + colW + 4, y, colW, h, 1.2, 1.2, "FD");
+    coluna(a, PG.ML); coluna(b, PG.ML + colW + 4);
+    txt.push(titulo, d.periodo, "Paciente: " + (p.nome || ""), "Emitido por: " + (d.emitidoPor ? d.emitidoPor.nome : "") +
+      " | Finalidade: " + d.finalidade + " | Gerado em: " + geradoTxt + " | ID: " + d.docId);
+    y += h + 4; usa(y);
+  }
+
+  function secao(nome, contagem, minimo) {
+    precisa(10 + (minimo || 14));
+    if (y > PG.TOPO_CONT + 1) y += 2.5;
+    fill(C.sec); doc.rect(PG.ML, y - 3.6, 1.4, 5.2, "F");
+    fonte("bold", 11, C.esc); T(nome, PG.ML + 3.2, y + 0.4);
+    if (contagem != null) { fonte("normal", 8, C.cinza); T(contagem, PG.W - PG.MR, y + 0.4, { align: "right" }); }
+    draw(C.linha, 0.25); doc.line(PG.ML, y + 2, PG.W - PG.MR, y + 2);
+    y += 6; usa(y);
+    secoes.push({ nome: nome, ini: pagina, fim: pagina });
+    txt.push("", nome.toUpperCase() + (contagem != null ? " (" + contagem + ")" : ""));
+  }
+
+  function linhaTexto(s, o) {
+    o = o || {}; var tam = o.tam || 8.6, L = lh(tam);
+    var ls = quebra(s, LW - (o.recuo || 0), o.est, tam);
+    ls.forEach(function (l) {
+      precisa(L);
+      fonte(o.est || "normal", tam, o.cor || C.cinza);
+      T(l, PG.ML + (o.recuo || 0), y + L * 0.75); y += L; usa(y);
     });
-    y += 5;
+    txt.push(s);
   }
 
-  // ---------- COMPOSIÇÃO ----------
-  cabecalho();
-
-  if (pac) {
-    tituloSecao("Paciente");
-    par("Nome", pac.nome);
-    if (pac.idade) par("Idade", pac.idade+" anos");
-    if (pac.quarto) par("Quarto", pac.quarto);
-    if (pac.alergia) par("Alergias", pac.alergia);
-    if (pac.dieta) par("Dieta", pac.dieta);
+  /* tabela: cols=[{t,w}] (w soma ~LW); rows=[{c:[cel...], sub?, band?}] cel = string | {t,cor,b} */
+  function tabela(cols, rows) {
+    var padX = 1.6, padY = 1.25, tam = 8.1, L = lh(tam), hCab = 6;
+    var soma = 0; cols.forEach(function (c) { soma += c.w; });
+    var ws = cols.map(function (c) { return c.w * LW / soma; });
+    function cab() {
+      fill(C.prim); doc.rect(PG.ML, y, LW, hCab, "F");
+      fonte("bold", 7.6, C.branco);
+      var cx = PG.ML;
+      cols.forEach(function (c, i) { T(c.t, cx + padX, y + 4.1); cx += ws[i]; });
+      y += hCab; usa(y); zebra = 0;
+    }
+    cab();
+    rows.forEach(function (r) {
+      if (r.band != null) {
+        var hb = 5.4;
+        if (y + hb + 9 > BOT) { novaPagina(); cab(); }
+        fill(C.banda); doc.rect(PG.ML, y, LW, hb, "F");
+        fonte("bold", 8, C.esc); T(r.band, PG.ML + padX, y + 3.8);
+        y += hb; usa(y); zebra = 0; txt.push("-- " + r.band + " --");
+        return;
+      }
+      var cel = r.c.map(function (c, i) {
+        var o = (c && typeof c === "object") ? c : { t: c };
+        return { ls: quebra(o.t, ws[i] - 2 * padX, o.b ? "bold" : "normal", tam), cor: o.cor, b: o.b };
+      });
+      var n = 1; cel.forEach(function (c) { if (c.ls.length > n) n = c.ls.length; });
+      var h = n * L + 2 * padY, subLs = null, hs = 0, subTam = 7;
+      if (r.sub) { subLs = quebra(r.sub, LW - 2 * padX, "normal", subTam); hs = subLs.length * lh(subTam) + 0.8; }
+      if (y + h + hs > BOT) { novaPagina(); cab(); }
+      if (zebra % 2 === 1) { fill(C.faixa); doc.rect(PG.ML, y, LW, h + hs, "F"); }
+      var cx = PG.ML;
+      cel.forEach(function (c, i) {
+        fonte(c.b ? "bold" : "normal", tam, c.cor ? rgb(c.cor) : C.texto);
+        c.ls.forEach(function (s, k) { T(s, cx + padX, y + padY + L * 0.78 + k * L); });
+        cx += ws[i];
+      });
+      if (subLs) {
+        fonte("normal", subTam, C.cinza);
+        subLs.forEach(function (s, k) { T(s, PG.ML + padX, y + h + 2.4 + k * lh(subTam)); });
+      }
+      draw(C.linhaClara, 0.2); doc.line(PG.ML, y + h + hs, PG.ML + LW, y + h + hs);
+      y += h + hs; usa(y); zebra++;
+      txt.push(r.c.map(function (c) { return (c && typeof c === "object") ? c.t : c; }).join(" | ") + (r.sub ? "  [" + r.sub.replace(/\n/g, " / ") + "]" : ""));
+    });
+    y += 4;
   }
 
-  if (usr) {
-    tituloSecao("Profissional responsável");
-    par("Nome", usr.nome);
-    par("Telefone", usr.fone || "—");
-    par("Turno", usr.turno || "—");
+  /* ---------- conteúdo ---------- */
+  marcaDagua(); cabecalhoP1(); caixaInfo();
+
+  /* Responsáveis */
+  if (d.responsaveis.length) {
+    secao("Responsáveis pelo cuidado", String(d.responsaveis.length), 20);
+    tabela([{ t: "Nome", w: 50 }, { t: "Função", w: 26 }, { t: "Telefone", w: 27 }, { t: "Turno de atuação", w: 29 },
+      { t: "Reg.", w: 11 }, { t: "Situação", w: 39 }],
+      d.responsaveis.map(function (r) {
+        var sub = [];
+        if (r.coren) sub.push("COREN: " + r.coren);
+        if (r.hash) sub.push("Assinatura digital (SHA-256): " + r.hash.slice(0, 32) + "\n" + r.hash.slice(32));
+        if (r.obs) sub.push("Observação da cuidadora sobre o cuidado: " + r.obs);
+        if (r.antecipado) sub.push("Plantão encerrado antes da janela do plano. Motivo: " + (r.motivoTxt || "não informado") +
+          (r.autorizou ? ". Autorizado por " + r.autorizou + (r.vinculo ? " (" + r.vinculo + ")" : "") : "") +
+          (r.justificativa ? ". Justificativa: " + r.justificativa : ""));
+        return { c: [{ t: r.nome || "-", b: true }, PAPEL[r.perfil] || r.perfil || "-", r.fone || "-", r.turno || "-",
+          r.emAberto ? "-" : String(r.regs || 0),
+          r.emAberto ? { t: "Plantão em aberto, sem assinatura", cor: C.ag } : { t: "Plantão assinado", cor: C.ok }],
+          sub: sub.join("\n") };
+      }));
   }
 
-  tituloSecao("Rotina assistencial");
-  var rotinaRows = regs.filter(function(r){
-    return r.tipo !== "anotacao" && !r.event;
-  }).map(function(r){
-    var desc = r.texto || r.tipo || "—";
-    if (r.valor) desc += " · "+r.valor;
-    if (r.dor !== null && r.dor !== undefined) desc += " (dor "+r.dor+"/10)";
-    return [ fmtHora(r.ts), desc, r.autor || r.autor_nome || "—" ];
+  /* Resumo */
+  if (d.resumo) {
+    var rs = d.resumo, caixas = [["Registros", rs.total, 0], ["Medições", rs.medicoes, 0],
+      ["Fora do limite", rs.fora, rs.fora], ["Recusas / não realizadas", rs.recus, rs.recus]];
+    if (d.mostraPendencias) caixas.push(["Pendentes agora", d.pendencias.length, d.pendencias.length]);
+    if (d.multi) caixas.push(["Dias com registro", rs.dias, 0]);
+    secao("Resumo do período", null, 14);
+    var cw = (LW - 3 * (caixas.length - 1)) / caixas.length, hh = 12;
+    precisa(hh + 2);
+    caixas.forEach(function (c, i) {
+      var x0 = PG.ML + i * (cw + 3);
+      fill(c[2] > 0 ? [249, 224, 222] : C.faixa); draw(c[2] > 0 ? [226, 178, 174] : C.linha, 0.25);
+      doc.roundedRect(x0, y, cw, hh, 1.2, 1.2, "FD");
+      fonte("normal", 6.8, C.cinza); T(c[0], x0 + 2.2, y + 4.2);
+      fonte("bold", 12, c[2] > 0 ? C.dg : C.esc); T(String(c[1] == null ? 0 : c[1]), x0 + 2.2, y + 10);
+    });
+    txt.push(caixas.map(function (c) { return c[0] + ": " + (c[1] == null ? 0 : c[1]); }).join(" | "));
+    y += hh + 4; usa(y);
+  }
+
+  /* Comparativo e evolução (semanal / mensal) */
+  if (d.comparativo.length) {
+    secao("Comparativo por dia de cuidado", d.comparativo.length + " dias", 20);
+    tabela([{ t: "Dia", w: 30 }, { t: "Registros", w: 22 }, { t: "Fora do limite", w: 28 }, { t: "Recusas / não realiz.", w: 36 },
+      { t: "Dor máx.", w: 20 }, { t: "PA sist. média", w: 24 }, { t: "SpO2 média", w: 22 }],
+      d.comparativo.map(function (b) {
+        return { c: [chaveBR(b.dia), String(b.n), b.fora ? { t: String(b.fora), cor: C.dg, b: true } : "0",
+          b.recus ? { t: String(b.recus), cor: C.dg, b: true } : "0", b.dor == null ? "-" : b.dor + "/10",
+          numBR(b.sis, 0), b.spo == null ? "-" : numBR(b.spo, 0) + "%"] };
+      }));
+  }
+  if (d.evolucao.length) {
+    secao("Evolução dos indicadores", null, 20);
+    tabela([{ t: "Indicador", w: 44 }, { t: "Un.", w: 16 }, { t: "Medições", w: 20 }, { t: "Mín.", w: 20 },
+      { t: "Média", w: 22 }, { t: "Máx.", w: 20 }, { t: "Limite do plano", w: 40 }],
+      d.evolucao.map(function (e) {
+        var dec = (e.un === "°C") ? 1 : (e.un === "/10" || e.un === "/5" ? 1 : 0);
+        var lim = e.lim == null ? "não definido" : (e.dir === "acima" ? "acima de " : "abaixo de ") + numBR(e.lim, dec) +
+          (e.fora ? " (" + e.fora + " fora)" : "");
+        return { c: [{ t: e.nome, b: true }, e.un, String(e.n), numBR(e.min, dec), numBR(e.med, dec), numBR(e.max, dec),
+          e.fora ? { t: lim, cor: C.dg, b: true } : lim] };
+      }));
+  }
+
+  var multi = d.multi;
+  function linhasCom(lista, montar) {
+    var out = [], diaAnt = null;
+    lista.forEach(function (l) {
+      if (multi && l.dia !== diaAnt) { out.push({ band: diaExtenso(l.dia) }); diaAnt = l.dia; }
+      out.push(montar(l));
+    });
+    return out;
+  }
+  function descr(l) {
+    var s = l.texto || "";
+    if (l.detalhe) s += (s ? " - " : "") + l.detalhe;
+    if (l.corrigido) s += " (corrigido)";
+    return s || "-";
+  }
+
+  /* Medicação */
+  secao("Medicação e situação da administração", String(d.medicacao.length), 20);
+  if (!d.medicacao.length) linhaTexto("Nenhum registro de medicação no período. Ausência de registro não significa que a dose foi ou não foi dada.");
+  else tabela([{ t: "Hora", w: 14 }, { t: "Registro", w: 84 }, { t: "Situação", w: 34 }, { t: "Registrado por", w: 50 }],
+    linhasCom(d.medicacao, function (l) {
+      return { c: [l.hora, descr(l), { t: l.resultado, cor: l.cor, b: true }, l.autor] };
+    }));
+
+  /* Sinais vitais */
+  secao("Aferições e sinais vitais", String(d.sinais.length), 20);
+  if (!d.sinais.length) linhaTexto("Nenhuma aferição registrada no período.");
+  else tabela([{ t: "Hora", w: 14 }, { t: "Indicador", w: 28 }, { t: "Valor", w: 36 }, { t: "Situação", w: 66 }, { t: "Registrado por", w: 38 }],
+    linhasCom(d.sinais, function (l) {
+      return { c: [l.hora, l.indicador || l.atividade, { t: l.valor || l.detalhe, b: true },
+        { t: l.situacao, cor: l.fora ? C.dg : (/n[ãa]o definido/i.test(l.situacao) ? C.ag : C.ok), b: !!l.fora }, l.autor] };
+    }));
+
+  /* Cuidados, alimentação, hidratação */
+  secao("Cuidados, alimentação e hidratação", String(d.cuidados.length), 20);
+  if (!d.cuidados.length) linhaTexto("Nenhum cuidado registrado no período.");
+  else tabela([{ t: "Hora", w: 14 }, { t: "Categoria", w: 30 }, { t: "Registro", w: 68 }, { t: "Situação", w: 30 }, { t: "Registrado por", w: 40 }],
+    linhasCom(d.cuidados, function (l) {
+      return { c: [l.hora, l.atividade, descr(l), { t: l.resultado, cor: l.cor, b: true }, l.autor] };
+    }));
+
+  /* Ocorrências e observações */
+  var ocoObs = d.ocorrencias.concat(d.anotacoes).sort(function (a, b) { return a.ts - b.ts; });
+  if (ocoObs.length) {
+    secao("Ocorrências e observações", String(ocoObs.length), 20);
+    tabela([{ t: "Hora", w: 14 }, { t: "Tipo", w: 30 }, { t: "Registro", w: 98 }, { t: "Registrado por", w: 40 }],
+      linhasCom(ocoObs, function (l) {
+        var oc = ["incidente", "queda"].indexOf(l.tipo) >= 0;
+        return { c: [l.hora, { t: l.atividade, cor: oc ? C.dg : null, b: oc }, descr(l), l.autor] };
+      }));
+  }
+  if (d.obsProf.length) {
+    secao("Observações de profissionais (visitas)", String(d.obsProf.length), 20);
+    tabela([{ t: "Data", w: 22 }, { t: "Profissional", w: 40 }, { t: "Assunto", w: 34 }, { t: "Observação registrada", w: 86 }],
+      d.obsProf.map(function (v) { return { c: [v.dia ? chaveBR(v.dia) : "-", v.quem || "-", v.que || "-", v.nota || "-"] }; }));
+  }
+  if (d.correcoes.length) {
+    secao("Correções de registros", String(d.correcoes.length), 20);
+    tabela([{ t: "Quando", w: 24 }, { t: "Por", w: 32 }, { t: "Motivo", w: 40 }, { t: "Antes e depois", w: 86 }],
+      d.correcoes.map(function (c) { return { c: [c.quando, c.autor, c.motivo, "Antes: " + c.antes + "\nDepois: " + c.depois] }; }));
+  }
+
+  /* Pendências */
+  if (d.mostraPendencias) {
+    secao("Registros pendentes", String(d.pendencias.length), 16);
+    if (!d.pendencias.length) linhaTexto("Nenhuma tarefa com hora marcada está sem registro neste momento.");
+    else tabela([{ t: "Hora prevista", w: 22 }, { t: "Tarefa", w: 86 }, { t: "Tipo", w: 30 }, { t: "Situação", w: 44 }],
+      d.pendencias.map(function (t) { return { c: [t.hora, { t: t.nome, b: true }, t.tipo, { t: t.situacao, cor: C.dg, b: true }] }; }));
+  }
+
+  /* Aviso + validação humana (mantidos juntos) */
+  var avisoTxt = "Este documento reúne apenas o que foi registrado no MacLink HomeCare. O que não foi registrado não consta e não deve ser entendido como realizado. " +
+    "Não é diagnóstico nem prescrição. A inteligência artificial do HomeCare é auxiliar do cuidador e nunca é autoridade clínica: os registros e as decisões relevantes permanecem sujeitos à validação humana.";
+  var avisoLs = quebra(avisoTxt, LW - 6, "normal", 7.6);
+  var hVal = 9 + avisoLs.length * lh(7.6) + 3 + 3 * 7 + 13;
+  precisa(hVal + 4);
+  secoes.push({ nome: "Observações e validação humana", ini: pagina, fim: pagina });
+  y += 2;
+  fill(C.sec); doc.rect(PG.ML, y - 3.6, 1.4, 5.2, "F");
+  fonte("bold", 11, C.esc); T("Observações e validação humana", PG.ML + 3.2, y + 0.4);
+  draw(C.linha, 0.25); doc.line(PG.ML, y + 2, PG.W - PG.MR, y + 2);
+  y += 6.5;
+  fonte("normal", 7.6, C.cinza);
+  avisoLs.forEach(function (l) { T(l, PG.ML + 1, y + 2.4); y += lh(7.6); });
+  y += 3;
+  fonte("bold", 8.2, C.prim); T("Observações:", PG.ML + 1, y + 1);
+  draw(C.linha, 0.3);
+  for (var i = 0; i < 3; i++) { y += 7; doc.line(PG.ML, y, PG.W - PG.MR, y); }
+  y += 8;
+  fonte("normal", 8.2, C.texto);
+  T("Validado por: ______________________________", PG.ML + 1, y);
+  T("Função / registro: ________________________", PG.ML + 96, y);
+  y += 8;
+  T("Data: ____/____/________", PG.ML + 1, y);
+  T("Assinatura: _________________________________", PG.ML + 96, y);
+  y += 5; usa(y);
+  txt.push("", "OBSERVAÇÕES E VALIDAÇÃO HUMANA", avisoTxt);
+
+  /* ---------- rodapé em todas as páginas (uma única vez, com total real) ---------- */
+  if (secoes.length) secoes[secoes.length - 1].fim = pagina;
+  var total = doc.getNumberOfPages(), paginaFinal = pagina;
+  for (var pg = 1; pg <= total; pg++) {
+    doc.setPage(pg); pagina = pg;
+    draw(C.linha, 0.25); doc.line(PG.ML, 285, PG.W - PG.MR, 285);
+    fonte("normal", 7.2, C.cinza);
+    T("MacLink HomeCare - registro de cuidado, não é diagnóstico - ID " + (d.docId || "-"), PG.ML, 289.2);
+    T("página " + pg + "/" + total, PG.W - PG.MR, 289.2, { align: "right" });
+  }
+  doc.setPage(total); pagina = paginaFinal;
+
+  doc.setProperties({
+    title: "MacLink HomeCare - " + titulo + " - " + (p.nome || ""),
+    subject: d.periodo, author: d.emitidoPor ? d.emitidoPor.nome : "MacLink HomeCare",
+    creator: "MacLink HomeCare PDF " + VERSAO, keywords: "homecare, relatório assistencial"
   });
-  tabela(
-    [{titulo:"Hora",largura:22},{titulo:"Cuidado",largura:100},{titulo:"Autor",largura:55}],
-    rotinaRows
-  );
 
-  var sinaisRows = regs.filter(function(r){
-    return ["pressao","oxigenio","temperatura","dextro"].indexOf(r.tipo)>=0;
-  }).map(function(r){
-    var nome = {pressao:"Pressão",oxigenio:"Oxigênio",temperatura:"Temperatura",dextro:"Dextro"}[r.tipo] || r.tipo;
-    return [ fmtHora(r.ts), nome, r.valor || "—", r.autor || r.autor_nome || "—" ];
-  });
-  if (sinaisRows.length) {
-    tituloSecao("Sinais vitais");
-    tabela(
-      [{titulo:"Hora",largura:22},{titulo:"Medida",largura:38},{titulo:"Valor",largura:60},{titulo:"Autor",largura:55}],
-      sinaisRows
-    );
-  }
+  var blob = doc.output("blob");
+  var nome = "maclink-" + slug(p.nome) + "-" + TIPO_ARQ[d.tipo] + "-" + (d.arquivoPeriodo || new Date(d.geradoEm).toISOString().slice(0, 10)) + ".pdf";
+  var usoArr = []; for (var k = 1; k <= total; k++) usoArr.push(Math.round((uso[k] || 0) * 10) / 10);
+  var nReg = d.medicacao.length + d.sinais.length + d.cuidados.length + d.ocorrencias.length + d.anotacoes.length;
 
-  tituloSecao("Observações");
-  texto("Documento gerado automaticamente pelo MacLink HomeCare em "+gerado+".", { cor:[102,102,102], tamanho:CFG.tamanho.pequeno });
-  texto("Este é um registro de cuidado. Não constitui diagnóstico médico. Não substitui avaliação profissional.", { cor:[102,102,102], tamanho:CFG.tamanho.pequeno });
-  texto("Registros que não constam neste documento não foram registrados no período.", { cor:[102,102,102], tamanho:CFG.tamanho.pequeno });
-
-  // rodapé de todas as páginas
-  paginaTotal = doc.getNumberOfPages();
-  for (var p=1; p<=paginaTotal; p++) {
-    doc.setPage(p);
-    rodape(p);
-  }
-
-  return doc;
+  return {
+    doc: doc, blob: blob, nome: nome, bytes: blob.size, paginas: total, secoes: secoes,
+    registros: nReg, texto: txt.join("\n"), emitidos: emit, uso: usoArr,
+    areaUtil: [PG.TOPO_CONT, BOT], geradoEm: d.geradoEm, docId: d.docId,
+    tipo: d.tipo, titulo: "MacLink HomeCare - " + titulo + " - " + (p.nome || ""), versao: VERSAO
+  };
 }
 
-function gerar(tipo) {
-  try {
-    var doc = compor(tipo || getTipoRel());
-    var blob = doc.output("blob");
-    var nome = "maclink-"+(tipo||getTipoRel())+"-"+new Date().toISOString().slice(0,10)+".pdf";
-    var url = URL.createObjectURL(blob);
-    return { doc: doc, blob: blob, url: url, nome: nome, bytes: blob.size };
-  } catch (e) {
-    console.error("MacLinkPDF gerar:", e);
-    return null;
-  }
+/* ============================================================
+   PRIMITIVAS DE SAÍDA — sempre operam sobre o resultado de gerar()
+   ============================================================ */
+function visualizadorPdf() {
+  var n = global.navigator || {};
+  if (n.pdfViewerEnabled !== true) return false;
+  var ua = String(n.userAgent || "");
+  if (/iPhone|iPad|iPod|Android/i.test(ua)) return false;
+  if (/Macintosh/i.test(ua) && n.maxTouchPoints > 1) return false;
+  return true;
 }
+function urlPrevia(res) { return URL.createObjectURL(res.blob); }
+function liberarUrl(u) { try { if (u) URL.revokeObjectURL(u); } catch (e) { } }
 
-var _ultimo = null;
-
-function abrirPrevia() {
-  var p = gerar();
-  if (!p) return;
-  if (_ultimo && _ultimo.url) URL.revokeObjectURL(_ultimo.url);
-  _ultimo = p;
-  var iframe = document.getElementById("pvFrame");
-  if (iframe) iframe.src = p.url;
-  var info = document.getElementById("pvInfo");
-  if (info) info.textContent = "PDF pronto · "+Math.round(p.bytes/1024)+" KB · "+p.nome;
-  var txt = document.getElementById("pvTxt");
-  if (txt) txt.textContent = "";
-  var modal = document.getElementById("mdPrevia");
-  if (modal) modal.classList.add("on");
-}
-
-function baixar() {
-  var p = gerar();
-  if (!p) return;
+function salvarBlob(blob, nome) {
+  var url = URL.createObjectURL(blob);
   var a = document.createElement("a");
-  a.href = p.url;
-  a.download = p.nome;
-  a.rel = "noopener";
+  a.href = url; a.download = nome; a.rel = "noopener"; a.style.display = "none";
   document.body.appendChild(a);
   a.click();
-  setTimeout(function(){
-    if (a.parentNode) a.parentNode.removeChild(a);
-    URL.revokeObjectURL(p.url);
-  }, 2000);
+  /* 60 s: revogar cedo demais cancela o download em aparelhos lentos */
+  setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 60000);
+  return { ok: true, metodo: "download", nome: nome };
 }
 
-function imprimir() {
-  var p = gerar();
-  if (!p) return;
-  var f = document.createElement("iframe");
-  f.style.cssText = "position:fixed;width:0;height:0;border:0;left:-9999px;top:0";
-  f.src = p.url;
-  document.body.appendChild(f);
-  setTimeout(function(){
-    try { f.contentWindow.focus(); f.contentWindow.print(); }
-    catch(e){ window.open(p.url, "_blank"); }
-    setTimeout(function(){
-      if (f.parentNode) f.parentNode.removeChild(f);
-      URL.revokeObjectURL(p.url);
-    }, 60000);
-  }, 800);
+function arquivoPara(res) {
+  try { return new File([res.blob], res.nome, { type: "application/pdf" }); } catch (e) { return null; }
+}
+function podeCompartilhar(res) {
+  var n = global.navigator;
+  if (!n || typeof n.share !== "function" || typeof n.canShare !== "function") return false;
+  var f = arquivoPara(res);
+  if (!f) return false;
+  try { return n.canShare({ files: [f] }); } catch (e) { return false; }
+}
+function compartilhar(res, o) {
+  o = o || {};
+  var f = arquivoPara(res);
+  return global.navigator.share({ files: [f], title: o.titulo || res.titulo, text: o.texto || "" })
+    .then(function () { return { ok: true, metodo: "share" }; })
+    .catch(function (e) {
+      if (e && e.name === "AbortError") return { ok: false, cancelado: true };
+      throw e;
+    });
 }
 
-function religarBotoes() {
-  var mapa = { bPrevia: abrirPrevia, bBaixar: baixar, bImprimir: imprimir, bBaixar2: baixar, bImprimir2: imprimir };
-  Object.keys(mapa).forEach(function(id){
-    var el = document.getElementById(id);
-    if (el) el.onclick = function(ev){ ev.preventDefault(); mapa[id](); };
+/* Impressão do PDF gerado (não da tela). Camadas: iframe oculto -> nova aba -> download. */
+function imprimir(res) {
+  return new Promise(function (resolve) {
+    var url = URL.createObjectURL(res.blob), f = null, fim = false;
+    function limpar() {
+      setTimeout(function () { try { if (f && f.parentNode) f.parentNode.removeChild(f); } catch (e) { } URL.revokeObjectURL(url); }, 120000);
+    }
+    function aba() {
+      if (fim) return; fim = true;
+      var w = null; try { w = global.open(url, "_blank"); } catch (e) { }
+      if (w) resolve({ ok: true, metodo: "aba" });
+      else { salvarBlob(res.blob, res.nome); resolve({ ok: true, metodo: "download" }); }
+      limpar();
+    }
+    if (!visualizadorPdf()) { aba(); return; }
+    f = document.createElement("iframe");
+    f.setAttribute("aria-hidden", "true");
+    f.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";
+    f.onload = function () {
+      if (fim) return;
+      setTimeout(function () {
+        if (fim) return;
+        try { f.contentWindow.focus(); f.contentWindow.print(); fim = true; resolve({ ok: true, metodo: "iframe" }); limpar(); }
+        catch (e) { aba(); }
+      }, 400);
+    };
+    f.src = url;
+    document.body.appendChild(f);
+    setTimeout(function () { if (!fim) aba(); }, 5000);
   });
 }
 
-// Expor
-window.MacLinkPDF = {
-  compor: compor, gerar: gerar,
-  abrirPrevia: abrirPrevia, baixar: baixar, imprimir: imprimir,
-  religarBotoes: religarBotoes,
-  CFG: CFG
+global.MacLinkPDF = {
+  versao: VERSAO, gerar: gerar, pronto: pronto, temJsPDF: temJsPDF,
+  visualizadorPdf: visualizadorPdf, urlPrevia: urlPrevia, liberarUrl: liberarUrl,
+  salvarBlob: salvarBlob, podeCompartilhar: podeCompartilhar, compartilhar: compartilhar, imprimir: imprimir,
+  _san: san
 };
 
-// Auto-wire com retry
-function boot(){ try { religarBotoes(); } catch(e){ console.warn("MacLinkPDF boot:", e); } }
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-else boot();
-setTimeout(boot, 400);
-setTimeout(boot, 1200);
-setTimeout(boot, 2500);
-
-})();
+})(typeof window !== "undefined" ? window : this);
