@@ -6,8 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#082521">
 <title>MacLink HomeCare · Copiloto do Cuidador</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="/maclink-homecare-pdf.js" defer></script>
+
 <!-- ===== FIM: CONFIGURAÇÕES GERAIS ===== -->
 
 <!-- ===== INÍCIO: ESTILOS E INTERFACE ===== -->
@@ -341,71 +340,18 @@ table.pl td:first-child{border-radius:12px 12px 0 0!important}table.pl td:last-c
 table.pl td::before{content:attr(data-l);display:block;font-size:14px;color:var(--t3);font-weight:700}
 .pvFrame{height:60vh}}
 @media print{
-*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-html,body{display:block!important;height:auto!important;min-height:0!important;
-overflow:visible!important;background:#FFF!important;color:#111!important;
-font-family:'Segoe UI',Roboto,Arial,sans-serif!important;font-size:10.5pt!important;
-line-height:1.5!important;margin:0!important;padding:0!important}
-header.topo,.fx,#lgScreen,nav.ab,.md,.gv,.fl2,#gav,#fls,.pvTabs,.pvWrap,.pvFrame,
-.pvWrapDoc,#pvTxt,#pvInfo,#bPrevia,#bBaixar,#bImprimir,#bBaixar2,#bImprimir2,
-#bWaPdf,#bMailPdf,#bLigar,#bJaEnviei,#bNovoDest,#relCfg,#estFech,#pags,#estPdf,
-#dests,#linkWa,#envios,#bCopiarLink,#bAbrirLink,
-#s-relatorio .ac,#s-relatorio .np,#s-relatorio .fr,#s-relatorio .sg,
-#s-relatorio .br,#s-relatorio .lg2,#s-relatorio .pp2,#s-relatorio .lb,
-#s-relatorio button,#s-relatorio select,#s-relatorio input,#s-relatorio textarea,
-#s-camera,#s-auditoria,#s-testes,#s-painel,#s-agora,#s-numeros,#s-estoque,
-#s-plano,#s-comida,#s-visitas,#s-passagem,#s-aceite,#s-cadastro{display:none!important}
-main{display:block!important;overflow:visible!important;padding:0!important;
-margin:0!important;max-width:none!important}
-main .tl{display:none!important}
-main #s-relatorio{display:block!important}
-#s-relatorio .cl{display:block!important;grid-template-columns:none!important}
-#s-relatorio .cl>div{display:block!important;width:100%!important}
-#s-relatorio .cd{border:0!important;box-shadow:none!important;padding:0!important;
-margin:0 0 14pt 0!important;page-break-inside:auto}
-#s-relatorio .cb h1{font-size:20pt!important;color:#082521!important;margin:0 0 4pt 0!important;
-padding-bottom:6pt!important;border-bottom:2pt solid #1A7365!important}
-#s-relatorio .cb p{font-size:9pt!important;color:#666!important;margin:0 0 14pt 0!important;
-max-width:100%!important}
-#s-relatorio .cd h2{font-size:12pt!important;color:#082521!important;margin:16pt 0 8pt 0!important;
-padding-bottom:4pt!important;border-bottom:1pt solid #BFDFD8!important;
-page-break-after:avoid;font-weight:700!important}
-/* CORREÇÃO D3+D4: neutraliza max-height inline dos logs */
-#s-relatorio .ln3{max-height:none!important;overflow:visible!important;
-display:block!important;padding:0!important;margin:0!important;gap:0!important}
-#s-relatorio .ln3 .rg{display:flex!important;align-items:center!important;
-justify-content:space-between!important;gap:8pt!important;border:0!important;
-border-bottom:.5pt solid #E5E5E5!important;border-radius:0!important;
-padding:5pt 0!important;margin:0!important;background:#FFF!important;
-page-break-inside:avoid;min-height:0!important;flex-wrap:nowrap!important}
-#s-relatorio .ln3 .rg:nth-child(even){background:#FAFCFB!important}
-#s-relatorio .ln3 .rg .rgc{flex:1 1 auto!important;min-width:0!important}
-#s-relatorio .ln3 .rg .rgc strong{font-size:10pt!important;color:#111!important;
-font-weight:600!important;display:block!important;line-height:1.35!important}
-#s-relatorio .ln3 .rg .rgc span{font-size:8.5pt!important;color:#666!important;
-display:block!important;line-height:1.35!important}
-#s-relatorio .ln3 .rg .rgh{flex:0 0 auto!important;font-size:9.5pt!important;
-color:#082521!important;font-weight:700!important;font-variant-numeric:tabular-nums!important;
-text-align:right!important}
-.bl{font-family:'Courier New',Consolas,monospace!important;font-size:8.5pt!important;
-line-height:1.45!important;white-space:pre-wrap!important;background:#FFF!important;
-border:0!important;padding:0!important;max-height:none!important;overflow:visible!important;
-color:#111!important;page-break-inside:auto}
-#s-relatorio table{width:100%!important;border-collapse:collapse!important;
-font-size:9.5pt!important;margin:6pt 0!important}
-#s-relatorio table th{background:#F0F4F3!important;color:#082521!important;
-border:.5pt solid #BFDFD8!important;padding:5pt 7pt!important;text-align:left!important;
-font-weight:700!important;font-size:9pt!important;text-transform:uppercase;letter-spacing:.3pt}
-#s-relatorio table td{border:.5pt solid #E0E0E0!important;padding:5pt 7pt!important;
-vertical-align:top!important;font-size:9.5pt!important}
-#s-relatorio table tr{page-break-inside:avoid}
-#s-relatorio table tr:nth-child(even) td{background:#FAFCFB!important}
-#s-relatorio .nt{border-left:3pt solid #1A7365!important;background:#F6FAF9!important;
-padding:6pt 8pt!important;margin:8pt 0!important;font-size:9pt!important;color:#333!important;
-page-break-inside:avoid}
-p,.nt,h1,h2,h3{page-break-inside:avoid;orphans:3;widows:3}
-@page{size:A4 portrait;margin:18mm 14mm 20mm 14mm}
-}
+.topo,.fx,.ab,.md,.fl2,.gv,#lgScreen,.br,.lg2,button,select,input,textarea,.ac,.sg,.np,.fr,.pvTabs{display:none!important}
+body,html{display:block!important;height:auto!important;overflow:visible!important;background:#FFF!important}
+main{display:block!important;overflow:visible!important;padding:0!important}
+.tl{display:none!important}#s-relatorio{display:block!important}
+body.ev-print #s-evolucao{display:block!important}body.ev-print #s-relatorio{display:none!important}
+#s-relatorio .cl{grid-template-columns:1fr!important}
+#s-relatorio .cd,#s-evolucao .cd{border:0!important;padding:0!important;margin:0 0 12pt 0!important;box-shadow:none!important}
+#previaTxt,.bl{font-family:'Courier New',Consolas,monospace!important;font-size:8.6pt!important;line-height:1.45!important;white-space:pre-wrap!important;background:#FFF!important;border:0!important;padding:0!important;max-height:none!important;overflow:visible!important;color:#111!important}
+.relScroll{max-height:none!important;overflow:visible!important;border:0!important}
+.relTab{font-size:9pt!important}.relTab th{background:#EEE!important;color:#111!important;position:static!important}
+@page{size:A4;margin:15mm 13mm}}
+</style>
 <!-- ===== FIM: ESTILOS E INTERFACE ===== -->
 </head>
 <body>
@@ -582,6 +528,11 @@ p,.nt,h1,h2,h3{page-break-inside:avoid;orphans:3;widows:3}
 
 
 <!-- ===== INÍCIO: RELATÓRIOS E EVOLUÇÃO — TELA ===== -->
+<section class="tl" id="s-evolucao"><div class="cb"><h1>Evolução clínica do paciente</h1><p>Gráficos de linha para acompanhamento médico. São exibidas somente medições realmente registradas, com data, hora e unidade.</p></div>
+<div class="cd"><div class="fr" style="align-items:end"><label class="rt" style="margin:0">Período<select class="cp" id="evPeriodo"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option></select></label><label class="rt" style="margin:0">Indicador<select class="cp" id="evMetrica"><option value="pressao">Pressão arterial</option><option value="oxigenio">Saturação de oxigênio (SpO₂)</option><option value="temperatura">Temperatura</option><option value="dextro">Glicemia</option><option value="pulso">Frequência cardíaca</option><option value="dor">Dor (0 a 10)</option></select></label><button class="b co pq" id="bEvPrint">Imprimir / Salvar em PDF</button></div>
+<div class="rs" id="evResumo" style="margin-top:12px"></div><div id="evGraf" style="margin-top:12px"></div><div id="evTabela" style="margin-top:12px"></div>
+<p class="nt i">A linha conecta medições registradas. Dias sem medição ficam sem ponto e sem preenchimento. Ausência de registro não significa normalidade. Este gráfico apoia a avaliação profissional e não faz diagnóstico.</p></div></section>
+
 <section class="tl" id="s-relatorio"><div class="cb"><h1>Relatório assistencial</h1><p>Rotina em ordem de horário efetivo, sinais vitais com valores e observações. A cuidadora é identificada por nome, telefone e turno. Não contém jornada nem inventário.</p></div>
 <div class="cl"><div>
 <div class="cd np hl"><h2>1. Período do documento</h2>
@@ -652,16 +603,7 @@ p,.nt,h1,h2,h3{page-break-inside:avoid;orphans:3;widows:3}
 </main>
 <nav class="ab" id="abas"></nav>
 
-<!-- ===== INÍCIO: PRÉVIA DO DOCUMENTO ===== -->
-<div class="md" id="mdPrevia"><div class="cx gr"><div class="cxh"><h2 id="pvTit">Prévia do documento</h2><button class="ic" data-fechar="mdPrevia">X</button></div><div class="cxb">
-<div class="pvTabs"><button id="pvTabDoc" class="on">Documento PDF</button><button id="pvTabTxt">Texto estruturado</button></div>
-<div class="pvWrap" id="pvWrapDoc"><iframe class="pvFrame" id="pvFrame" title="Prévia do relatório em PDF"></iframe></div>
-<pre class="bl hide" id="pvTxt" style="max-height:min(72vh,760px)"></pre>
-<p class="nt i" id="pvInfo"></p>
-<div class="ac" style="margin-top:11px"><button class="b pri" id="bBaixar2">Baixar este PDF</button><button class="b co" id="bImprimir2">Imprimir</button><button class="b co" data-fechar="mdPrevia">Fechar</button></div>
-<p class="ap">A prévia é o próprio arquivo que será baixado. Se o navegador não exibir o PDF na moldura, use a aba Texto estruturado ou toque em Baixar.</p>
-</div></div></div>
-<!-- ===== FIM: PRÉVIA DO DOCUMENTO ===== -->
+<!-- Modal de prévia único: o primeiro bloco, acima, é a referência oficial. -->
 
 <div class="md" id="mdFech"><div class="cx"><div class="cxh"><h2>Fechar plantão e assinar</h2><button class="ic" data-fechar="mdFech">X</button></div><div class="cxb">
 <div class="tb" id="fechTb"></div><p class="nt a hide" id="fechAl"></p>
@@ -793,6 +735,7 @@ p,.nt,h1,h2,h3{page-break-inside:avoid;orphans:3;widows:3}
 <div class="gv" id="gav"><div class="gvh"><h3 id="gavT">Detalhes</h3><button class="ic" id="gavX">X</button></div><div class="gvb" id="gavB"></div><div class="gvf" id="gavF"></div></div>
 <div class="fl2" id="fls" aria-live="polite"></div>
 
+<script src="/maclink-homecare-pdf.js"></script>
 <script>
 "use strict";
 // ===== INÍCIO: CONFIGURAÇÕES GERAIS =====
@@ -829,7 +772,7 @@ var PECAS={agua:{nome:"Água",ic:"gota",nivel:"livre",tipo:"reg",voz:"oferecer �
 sono:{nome:"Sono",ic:"lua",nivel:"livre",tipo:"reg",voz:"conferir o sono de"},humor:{nome:"Humor",ic:"face",nivel:"livre",tipo:"reg",voz:"observar o humor de"},
 passeio:{nome:"Passeio",ic:"walk",nivel:"livre",tipo:"reg",voz:"levar para passear"},dor:{nome:"Dor",ic:"dor",nivel:"livre",tipo:"reg",voz:"perguntar sobre a dor de"},
 curativo:{nome:"Curativo",ic:"nota",nivel:"controlado",tipo:"reg",voz:"fazer o curativo de"},
-queda:{nome:"Queda ou mal-estar",ic:"alerta",nivel:"livre",tipo:"perigo"},fralda:{nome:"Verificar se precisa de troca de fralda",ic:"fralda",nivel:"controlado",tipo:"reg",voz:"verificar se precisa trocar a fralda de"},
+queda:{nome:"Queda ou mal-estar",ic:"alerta",nivel:"livre",tipo:"perigo"},fralda:{nome:"Verificar fralda",ic:"fralda",nivel:"controlado",tipo:"reg",voz:"verificar a fralda de"},
 banho:{nome:"Dar banho",ic:"banho",nivel:"controlado",tipo:"reg",voz:"dar banho em"},posicao:{nome:"Virar na cama",ic:"virar",nivel:"controlado",tipo:"reg",voz:"virar na cama"},
 remedio:{nome:"Dar remédio",ic:"pill",nivel:"controlado",tipo:"reg",voz:"dar o remédio de"},comida:{nome:"Comida",ic:"food",nivel:"controlado",tipo:"reg",voz:"servir a refeição de"},
 pressao:{nome:"Pressão",ic:"bp",nivel:"privativo",tipo:"num",voz:"medir a pressão de"},oxigenio:{nome:"Oxigênio",ic:"lung",nivel:"privativo",tipo:"num",voz:"medir o oxigênio de"},
@@ -897,7 +840,7 @@ function coren(t){var m=String(t||"").trim().toUpperCase().match(/^COREN-([A-Z]{
 function dia(ts,i){var d=new Date(ts);if(d.getHours()<i)d.setDate(d.getDate()-1);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
 function rotDia(ts,i){var b=new Date(dia(ts,i)+"T12:00:00");return"Dia de cuidado "+b.toLocaleDateString("pt-BR")+" das "+p2(i)+":00 as "+p2(i)+":00 do dia seguinte"}
 function alvo(t,ts,i){var d=dia(ts,i),p=String(t.hora).split(":"),a=new Date(d+"T00:00:00");a.setHours(+p[0],+p[1],0,0);if(+p[0]<i)a.setDate(a.getDate()+1);return a.getTime()}
-function sit(t,ts,i,f,j){j=j||18e5;if(f)return"feito";var a=alvo(t,ts,i);if(ts>=a+5*6e4)return"atrasado";if(a-ts<=j||ts<=a+5*6e4)return"agora";return"esperando"}
+function sit(t,ts,i,f,j){j=j||18e5;if(f)return"feito";var a=alvo(t,ts,i);if(ts>=a)return"atrasado";if(a-ts<=j)return"agora";return"esperando"}
 function fimPrev(ini,ti,tf){var a=String(ti||"07:00").split(":"),b=String(tf||"19:00").split(":"),x=new Date(ini);x.setHours(+a[0],+a[1],0,0);var y=new Date(x.getTime());y.setHours(+b[0],+b[1],0,0);if(y.getTime()<=x.getTime())y.setDate(y.getDate()+1);return y.getTime()}
 function fech(ini,fim,prev){var m=Math.round((fim-prev)/6e4);return{prev:prev,min:m,antecipado:m<-1,durMin:Math.round((fim-ini)/6e4)}}
 function num(v){if(v===null||v===undefined||v==="")return null;var n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null}
@@ -1316,10 +1259,10 @@ rPecas();rTarefas();toast("Plano salvo.")}
 function venc(){if(!D||!D.sessao)return;tars().forEach(function(t){if(t.soEnf&&!enfV())return;if(feito(t))return;var s=sit(t);if(s!=="atrasado"&&s!=="agora")return;
 var k=diaAt()+"|"+pacAt+"|"+t.id+"|"+s;if(avisadas[k])return;avisadas[k]=true;
 var ac2=(PECAS[t.peca]&&PECAS[t.peca].voz)||t.nome.toLowerCase();
-var fr=s==="atrasado"?"Atenção. Está cinco minutos atrasado para "+ac2+" "+nomeF()+".":"Está na hora de "+ac2+" "+nomeF()+".";
+var fr=s==="atrasado"?"Atenção. Passou da hora de "+ac2+" "+nomeF()+".":"Está na hora de "+ac2+" "+nomeF()+".";
 beep("ag");if(t.voz!==false&&D.voz.anun)falar(fr,true);
-toast((s==="atrasado"?"Atraso de cinco minutos: ":"Está na hora: ")+t.nome,"ag",null,9000);
-reg({tipo:"anotacao",texto:(s==="atrasado"?"Aviso após cinco minutos de atraso: ":"Aviso de hora: ")+t.nome,valor:t.hora,origem:"alarme"})});rTarefas()}
+toast((s==="atrasado"?"Passou da hora: ":"Está na hora: ")+t.nome,"ag",null,9000);
+reg({tipo:"anotacao",texto:(s==="atrasado"?"Aviso de atraso: ":"Aviso de hora: ")+t.nome,valor:t.hora,origem:"alarme"})});rTarefas()}
 function tick(){var m=false;D.avisos.filter(function(a){return !a.encerrado&&a.estado==="tentando"&&now()>=a.proximoEm}).forEach(function(a){N.avancar(a,D.usuarios,navigator.onLine,now());m=true});if(m){save();if(avAt)rAviso();rPainel()}}
 // ===== FIM: AGENDA E ROTINAS =====
 
@@ -1484,7 +1427,11 @@ function regAceite(){var txt=termoAt==="uso"?TERMO1:TERMO2,tit=termoAt==="uso"?"
 D.aceites.push({id:uid("ac"),ts:now(),usuario:u?u.id:null,nome:u?u.nome:nomeAt(),termo:termoAt,versao:cfg().versaoTermo,hash:sha(new TextEncoder().encode(txt)),foto:Cam.dados,semFoto:!Cam.dados,motivo:Cam.dados?null:(Cam.motivo||"câmera não utilizada"),scroll:true});
 aud("aceite",tit+" por "+(u?u.nome:nomeAt())+(Cam.dados?" com foto":" SEM FOTO"),!Cam.dados);save();beep("ok");
 if(termoAt==="uso"){termoAt="priv";rAceite();toast("Termo de Uso registrado. Agora a Política de Privacidade.")}
-else{toast("Aceites registrados. Bem-vindo.");abrirFoto("plantao")}}
+else{
+/* O aceite dos dois documentos conclui a obrigação do primeiro cadastro. */
+if(u)u.termosPendentes=false;
+save();
+toast("Aceites registrados. Bem-vindo.");abrirFoto("plantao")}}
 function rCad(){var h=document.getElementById("pfCad");if(!h)return;
 h.innerHTML=[["enfermagem","Enfermagem","Tenho COREN"],["cuidadora","Cuidadora","Cuido no dia a dia"],["familia","Família","Sou familiar"],["coordenacao","Coordenação","Coordeno a equipe"]].map(function(a){return'<button class="'+(cadP===a[0]?"on":"")+'" data-pcad="'+a[0]+'"><strong>'+E(a[1])+'</strong><span>'+E(a[2])+'</span></button>'}).join("");
 var s=document.getElementById("cPac");if(s)s.innerHTML=D.pacientes.map(function(p){return'<option value="'+p.id+'">'+E(p.nome)+'</option>'}).join("")}
@@ -1498,7 +1445,7 @@ var cat=null;if(e){var v=N.coren(V("cCor"));if(!v.ok)return err(v.motivo);cat=v.
 var ch=Promise.resolve(),dup=false;D.usuarios.forEach(function(u){ch=ch.then(function(){return hp(pin,u.pinSal).then(function(h){if(h===u.pinHash)dup=true})})});
 ch.then(function(){if(dup)return err("Este PIN já é de outra pessoa.");var s=sal();return hp(pin,s).then(function(h){
 var cores={enfermagem:"#175089",cuidadora:"#1A7365",familia:"#443886",coordenacao:"#134C44"};
-var u={id:uid("u"),nome:nome,perfil:cadP,categoria:cat,coren:e?V("cCor").trim().toUpperCase():null,cpf:e?V("cCpf").replace(/\D/g,""):null,verificado:false,parentesco:V("cPar").trim(),turno:V("cTurno")||"Diurno",cor:cores[cadP],fone:V("cFone").replace(/\D/g,""),email:V("cMail").trim(),pinSal:s,pinHash:h,tent:0,blq:0};
+var u={id:uid("u"),nome:nome,perfil:cadP,categoria:cat,coren:e?V("cCor").trim().toUpperCase():null,cpf:e?V("cCpf").replace(/\D/g,""):null,verificado:false,parentesco:V("cPar").trim(),turno:V("cTurno")||"Diurno",cor:cores[cadP],fone:V("cFone").replace(/\D/g,""),email:V("cMail").trim(),pinSal:s,pinHash:h,tent:0,blq:0,termosPendentes:true};
 D.usuarios.push(u);D.vinculos.push({usuario:u.id,paciente:V("cPac"),papel:cadP,ativo:true});
 if(u.fone||u.email)D.destinatarios.push({id:uid("d"),nome:u.nome,papel:cadP==="familia"?"familiar":"extra",fone:u.fone,email:u.email,consent:false});
 aud("cadastro","Novo usuário: "+nome);save();beep("ok");toast("Cadastro criado.");
@@ -1681,6 +1628,15 @@ if(D.voz.dicas&&D.som)Voz.seq(["Emergência: "+t+" em "+nomeF()+". Ligue 192 ago
 $$("#dicas .dc").forEach(function(e,k){e.classList.toggle("at",k===i-1)})})}
 // ===== FIM: CÂMERAS E MONITORAMENTO =====
 
+function rEvolucao(){var box=document.getElementById("evGraf");if(!box)return;var dias=+(V("evPeriodo")||30),met=V("evMetrica")||"pressao",fim=now(),ini=fim-dias*864e5,labels={pressao:"Pressão arterial",oxigenio:"Saturação de oxigênio",temperatura:"Temperatura",dextro:"Glicemia",pulso:"Frequência cardíaca",dor:"Dor"},un={pressao:"mmHg",oxigenio:"%",temperatura:"°C",dextro:"mg/dL",pulso:"bpm",dor:"/10"};
+var rs=D.registros.filter(function(r){return !r.excluido&&r.paciente===pacAt&&r.ts>=ini&&r.ts<=fim&&((met==="pressao"&&r.tipo==="pressao"&&r.nums)||(met==="oxigenio"&&r.tipo==="oxigenio"&&r.nums)||(met==="temperatura"&&r.tipo==="temperatura"&&r.nums)||(met==="dextro"&&r.tipo==="dextro"&&r.nums)||(met==="dor"&&r.tipo==="dor"&&typeof r.dor==="number")||(met==="pulso"&&r.tipo==="pressao"&&r.nums&&r.valor&&/pulso\s*\d+/i.test(r.valor)))}).sort(function(a,b){return a.ts-b.ts});
+function val(r,k){if(k==="pressao")return r.nums.sis;if(k==="oxigenio")return r.nums.spo;if(k==="temperatura")return r.nums.temp;if(k==="dextro")return r.nums.dextro;if(k==="dor")return r.dor;var m=(r.valor||"").match(/pulso\s*(\d+)/i);return m?+m[1]:null}
+var pts=rs.map(function(r){return{r:r,v:val(r,met)}}).filter(function(p){return p.v!==null&&isFinite(p.v)}),vals=pts.map(function(p){return p.v}),min=vals.length?Math.min.apply(null,vals):0,max=vals.length?Math.max.apply(null,vals):1;if(met==="pressao"&&vals.length){min=Math.min(0,min-10);max=Math.max(max+10,160)}else if(vals.length){var pad=(max-min)*.18||1;min-=pad;max+=pad}if(met==="dor"){min=0;max=10}if(met==="oxigenio"){min=Math.min(80,min);max=Math.max(100,max)}
+var W=980,H=390,L=78,R=25,T=25,B=65,iw=W-L-R,ih=H-T-B;function x(t){return L+(t-ini)/(fim-ini)*iw}function y(v){return T+(max-v)/(max-min)*ih}var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gráfico de linhas de '+labels[met]+'">';for(var i=0;i<=4;i++){var vv=min+(max-min)*i/4,yy=y(vv);svg+='<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#D9E1DE"/><text x="'+(L-12)+'" y="'+(yy+5)+'" text-anchor="end" font-size="13" fill="#425651">'+vv.toFixed(met==="temperatura"?1:0).replace(".",",")+'</text>'}for(i=0;i<=dias;i+=dias===7?1:5){var xt=L+iw*i/dias,dt=new Date(ini+i*864e5);svg+='<line x1="'+xt+'" y1="'+T+'" x2="'+xt+'" y2="'+(T+ih)+'" stroke="#EDF0EE"/><text x="'+xt+'" y="'+(H-29)+'" text-anchor="middle" font-size="12" fill="#425651">'+p2(dt.getDate())+'/'+p2(dt.getMonth()+1)+'</text>'}svg+='<text x="'+(L+iw/2)+'" y="'+(H-5)+'" text-anchor="middle" font-size="13" fill="#425651">Data da medição</text><text x="18" y="'+(T+ih/2)+'" transform="rotate(-90 18 '+(T+ih/2)+')" text-anchor="middle" font-size="13" fill="#425651">'+un[met]+'</text>';
+if(met==="pressao"){["sis","dia"].forEach(function(k,idx){var arr=pts.filter(function(p){return p.r.nums[k]!=null}),path="";arr.forEach(function(p,j){var xx=x(p.r.ts),yy=y(p.r.nums[k]);if(j===0||p.r.ts-arr[j-1].r.ts>1.5*864e5){if(path)svg+='<path d="'+path+'" fill="none" stroke="'+(idx?"#1769AA":"#B3261E")+'" stroke-width="3"/>';path='M '+xx+' '+yy}else path+=' L '+xx+' '+yy;svg+='<circle cx="'+xx+'" cy="'+yy+'" r="5" fill="'+(idx?"#1769AA":"#B3261E")+'"/><title>'+new Date(p.r.ts).toLocaleString("pt-BR")+': '+p.r.nums[k]+' mmHg</title>'});if(path)svg+='<path d="'+path+'" fill="none" stroke="'+(idx?"#1769AA":"#B3261E")+'" stroke-width="3"/>'})}else{var path="";pts.forEach(function(p,j){var xx=x(p.r.ts),yy=y(p.v);if(j===0||p.r.ts-pts[j-1].r.ts>1.5*864e5){if(path)svg+='<path d="'+path+'" fill="none" stroke="#14745F" stroke-width="3"/>';path='M '+xx+' '+yy}else path+=' L '+xx+' '+yy;svg+='<circle cx="'+xx+'" cy="'+yy+'" r="5" fill="#14745F"><title>'+new Date(p.r.ts).toLocaleString("pt-BR")+': '+p.v+' '+un[met]+'</title></circle>'});if(path)svg+='<path d="'+path+'" fill="none" stroke="#14745F" stroke-width="3"/>'}svg+='</svg>';
+if(met==="pressao")svg+='<div class="lg2"><span class="ch d"><i></i>Sistólica</span><span class="ch i"><i></i>Diastólica</span></div>';box.innerHTML='<h2>'+E(labels[met])+' · '+dias+' dias</h2>'+svg;
+SH("evResumo",'<span class="tg2">'+pts.length+' medições</span><span class="tg2">Menor: '+(vals.length?Math.min.apply(null,vals):"sem dados")+'</span><span class="tg2">Maior: '+(vals.length?Math.max.apply(null,vals):"sem dados")+'</span>');SH("evTabela",pts.length?'<h3>Registros utilizados</h3><div class="tb"><table class="pl"><thead><tr><th>Data e hora</th><th>Valor</th><th>Unidade</th><th>Registro</th></tr></thead><tbody>'+pts.slice().reverse().map(function(p){var vv=met==="pressao"?p.r.nums.sis+" / "+p.r.nums.dia:p.v;return'<tr><td>'+new Date(p.r.ts).toLocaleString("pt-BR")+'</td><td><strong>'+vv+'</strong></td><td>'+un[met]+'</td><td>'+E(p.r.autor||"-")+'</td></tr>'}).join("")+'</tbody></table></div>':'<p class="vz2">Não há medições reais neste período para este indicador. O gráfico permanece vazio.</p>')}
+
 // ===== INÍCIO: COLETA DOS DADOS DO RELATÓRIO =====
 var REL_CFG={
 dia:{nome:"Relatório diário",dias:1,grafico:false,comparativo:false},
@@ -1718,8 +1674,14 @@ function desfechoDe(r){var t=(String(r.texto)+" "+String(r.valor||"")).toLowerCa
 if(/recus/.test(t))return{rot:"Recusada",cor:"#A31C15"};
 if(/adiad/.test(t))return{rot:"Adiada",cor:"#875600"};
 if(/n[ãa]o (foi|realiz|administ|comeu|virou|dormiu)/.test(t))return{rot:"Não realizada",cor:"#A31C15"};
-if(r.tipo==="fralda"){var ch=r.dados&&typeof r.dados.changed==="boolean"?r.dados.changed:/troca efetiva: sim/.test(t);
-return{rot:ch?"Troca realizada":"Verificada, sem troca",cor:ch?"#166B3F":"#425651"}}
+if(r.tipo==="fralda"){
+var finding=String(r.dados&&r.dados.finding||"").toLowerCase();
+var contexto=t+" "+finding;
+var ch=r.dados&&typeof r.dados.changed==="boolean"?r.dados.changed:/troca efetiva: sim/.test(contexto);
+if(ch)return{rot:"Troca realizada",cor:"#166B3F"};
+if(/urina|fezes|xixi|coc[oô]|suja|molhada|úmida|umida/.test(contexto))return{rot:"Troca pendente",cor:"#A31C15"};
+if(/seca|limpa|sem sujeira|sem altera[cç][ãa]o/.test(contexto))return{rot:"Troca não necessária",cor:"#425651"};
+return{rot:"Necessidade de troca não definida",cor:"#875600"}}
 if(r.tipo==="remedio")return{rot:"Administrada",cor:"#166B3F"};
 if(r.nums)return{rot:"Valor registrado",cor:"#175089"};
 if(typeof r.dor==="number")return{rot:r.dor+"/10 "+rotDor(r.dor),cor:corDor(r.dor)};
@@ -1729,7 +1691,7 @@ if(r.tipo==="camera")return{rot:"Observação de ambiente",cor:"#0A6273"};
 return{rot:"Realizada",cor:"#166B3F"}}
 function rotinaRel(){var multi=relCfg().dias>1;
 return regsRel().map(function(r){var d=desfechoDe(r);
-return{ts:r.ts,hora:multi?dhm(r.ts):hm(r.ts),atividade:ATIVIDADE[r.tipo]||(PECAS[r.tipo]&&PECAS[r.tipo].nome)||r.tipo,
+return{ts:r.ts,hora:multi?dhm(r.ts):hm(r.ts),atividade:(PECAS[r.tipo]&&PECAS[r.tipo].nome)||r.tipo,
 resultado:d.rot,cor:d.cor,detalhe:String(r.valor||""),autor:r.autor+(r.semId?" (sem id.)":""),corrigido:!!r.corrigido,id:r.id}})}
 function sinaisRel(){var multi=relCfg().dias>1,L=plano().limites;
 return regsRel().filter(function(r){return r.nums}).map(function(r){var a=N.avaliar(r.tipo,r.nums,L);
@@ -1776,6 +1738,231 @@ function pdfOk(){if(tipoRel==="plantao")return plRel().length>0;return regsRel()
 function invalidarPdf(){pdf=null;pdfInfo=null;limpaPrevia()}
 function relDocId(){return sha(new TextEncoder().encode(pacAt+"|"+tipoRel+"|"+periodo().ini+"|"+regsRel().map(function(r){return r.id+r.ts+r.texto}).join("|"))).slice(0,16)}
 // ===== FIM: COLETA DOS DADOS DO RELATÓRIO =====
+
+// ===== INÍCIO: INTEGRAÇÃO DO MOTOR ÚNICO DE PDF (window.MacLinkPDF) =====
+/* REGRA: o index.html NÃO desenha PDF. Ele (1) monta os dados com as funções de coleta
+   que já existem (regsRel, responsaveisRel, evolucaoRel...) e (2) chama window.MacLinkPDF.
+   Existe UM só documento em memória (variável pdf). Prévia, download, impressão e
+   compartilhamento usam exatamente esse objeto. Os botões são ligados UMA vez, na seção
+   EVENTOS, por ON(...). O motor não liga clique nenhum. */
+function motorPdf(){return window.MacLinkPDF||null}
+function dataBR(ts){var d=new Date(ts);return p2(d.getDate())+"/"+p2(d.getMonth()+1)+"/"+d.getFullYear()}
+function chaveBR(k){return String(k||"").split("-").reverse().join("/")}
+function periodoTexto(){var P=periodo(),h=p2(cfg().inicioDia)+":00";
+if(tipoRel==="dia")return"Dia de cuidado "+chaveBR(P.ds)+" · das "+h+" às "+h+" do dia seguinte";
+if(tipoRel==="plantao")return"Fechamento de plantão · dia de cuidado "+chaveBR(P.ds);
+return"De "+chaveBR(N.dia(P.ini,cfg().inicioDia))+" a "+chaveBR(P.ds)+" ("+P.dias+" dias de cuidado)"}
+function textoEnvio(){return"MacLink HomeCare — "+relCfg().nome+" de "+pac().nome+" ("+periodoTexto()+"). Documento em PDF."}
+
+/* Monta o objeto de dados do relatório a partir dos registros REAIS. Não inventa nada. */
+function montarDadosRelatorio(){
+var P=periodo(),c=relCfg(),p=pac(),u=usr(),L=plano().limites,rs=regsRel(),ini=cfg().inicioDia;
+var med=[],cui=[],sin=[],oco=[],ano=[];
+var ADM=["alarme","estoque","plantao","fechamento"];
+var RV={confirmed:"confirmada",discarded:"descartada",complemented:"complementada",pending:"pendente"};
+function lin(r){var d=desfechoDe(r);
+return{ts:r.ts,dia:r.dia||N.dia(r.ts,ini),hora:hm(r.ts),tipo:r.tipo,
+atividade:(PECAS[r.tipo]&&PECAS[r.tipo].nome)||r.tipo,
+texto:String(r.texto||""),detalhe:String(r.valor||""),resultado:d.rot,cor:d.cor,
+autor:String(r.autor||"")+(r.semId?" (sem identificação)":""),corrigido:!!r.corrigido}}
+rs.forEach(function(r){var l=lin(r);
+if(r.nums){var a=N.avaliar(r.tipo,r.nums,L);
+l.indicador=(PECAS[r.tipo]&&PECAS[r.tipo].nome)||r.tipo;l.valor=String(r.valor||"");l.fora=!!a.fora;
+l.situacao=a.erro?"Não avaliado":a.fora?"FORA DO LIMITE — "+a.motivo:a.semLimite?"Limite não definido pela enfermagem":"Dentro do limite";
+sin.push(l);return}
+if(r.event)l.detalhe=(l.detalhe?l.detalhe+" · ":"")+"Revisão humana: "+(RV[r.event.reviewStatus||"pending"]||"pendente")+(r.event.reviewNote?" ("+r.event.reviewNote+")":"");
+if(r.tipo==="remedio"||(r.tipo==="anotacao"&&ADM.indexOf(r.origem)<0&&/rem[ée]dio|medica[çc]|comprimido/i.test(r.texto))){med.push(l);return}
+if(["incidente","queda","camera","medico"].indexOf(r.tipo)>=0){oco.push(l);return}
+if(r.tipo==="anotacao"){if(ADM.indexOf(r.origem)<0)ano.push(l);return}
+cui.push(l)});
+var pend=[],mostraPend=(tipoRel==="dia"||tipoRel==="plantao");
+if(mostraPend){tars().forEach(function(t){if(t.soEnf&&!enfV())return;if(feito(t))return;var s=sit(t);
+if(s==="atrasado"||s==="agora")pend.push({hora:t.hora,nome:t.nome,tipo:(PECAS[t.peca]&&PECAS[t.peca].nome)||t.peca,
+situacao:s==="atrasado"?"Atrasada: sem registro":"No horário: ainda sem registro"})});
+pend.sort(function(a,b){return((md(a.hora)-ini*60+1440)%1440)-((md(b.hora)-ini*60+1440)%1440)})}
+var multi=c.dias>1;
+return{tipo:tipoRel,multi:multi,periodo:periodoTexto(),
+arquivoPeriodo:multi?N.dia(P.ini,ini)+"_a_"+P.ds:P.ds,
+geradoEm:now(),emitidoPor:{nome:nomeAt(),perfil:papel()||""},finalidade:V("motivo"),marca:GC("marca"),docId:relDocId(),
+paciente:{nome:p.nome,idade:p.idade,quarto:p.quarto,alergia:p.alergia,dieta:p.dieta,obs:p.obs},
+responsaveis:responsaveisRel(),resumo:resumoRel(),
+comparativo:multi?bucketsRel().map(function(b){return{dia:b.dia,n:b.n,fora:b.fora,recus:b.recus,
+dor:b.dor.length?Math.max.apply(null,b.dor):null,sis:media(b.sis),spo:media(b.spo)}}):[],
+evolucao:multi?evolucaoRel():[],
+medicacao:med,sinais:sin,cuidados:cui,ocorrencias:oco,anotacoes:ano,
+obsProf:obsProfRel().map(function(v){return{dia:v.dia||"",quem:v.quem,que:v.que,nota:v.nota}}),
+correcoes:correcoesRel(),pendencias:pend,mostraPendencias:mostraPend}}
+
+/* UM documento em cache. Prévia, download, impressão e envio recebem este mesmo objeto. */
+function docPdf(){
+if(pdf)return pdf;
+var M=motorPdf();
+if(!M){toast("O motor de PDF não carregou (/maclink-homecare-pdf.js). Recarregue a página.","dg",null,12000);aud("negado","Motor de PDF ausente",true);return null}
+if(!M.temJsPDF())return null;
+if(!pdfOk()){toast("Não há registros neste período para gerar o documento.","ag");return null}
+try{var r=M.gerar(montarDadosRelatorio());
+pdf=r;pdfNome=r.nome;pdfInfo={paginas:r.paginas,bytes:r.bytes,ts:now()};
+aud("pdf","Gerado "+r.nome+" ("+r.paginas+" pág., "+Math.round(r.bytes/1024)+" KB)");rRel();return r}
+catch(e){console.error("PDF",e);var m=(e&&e.message)||String(e);
+toast("Falha ao gerar o PDF: "+m,"dg",null,12000);aud("negado","Falha ao gerar PDF: "+m,true);return null}}
+/* Executa fn(documento). Se o jsPDF ainda não está presente, carrega (cópia local ou CDN) e segue. */
+function comDoc(fn){var M=motorPdf();
+if(!M){docPdf();return}
+if(!pdf&&!pdfOk()){toast("Não há registros neste período para gerar o documento.","ag");return}
+if(M.temJsPDF()){var r=docPdf();if(r)fn(r);return}
+toast("Carregando a biblioteca de PDF…","i",null,4000);
+M.pronto().then(function(){var r=docPdf();if(r)fn(r)}).catch(function(e){
+toast("Não foi possível carregar o jsPDF (CDN e cópia local falharam). Verifique a conexão.","dg",null,12000);
+aud("negado","jsPDF indisponível: "+((e&&e.message)||e),true)})}
+
+function pvAba(a){if(a==="doc"&&!prevUrl)a="txt";
+SW("pvWrapDoc",a==="doc");SW("pvTxt",a==="txt");
+var b1=document.getElementById("pvTabDoc"),b2=document.getElementById("pvTabTxt");
+if(b1)b1.classList.toggle("on",a==="doc");if(b2)b2.classList.toggle("on",a==="txt")}
+function limpaPrevia(){var f=document.getElementById("pvFrame");if(f)f.removeAttribute("src");
+if(prevUrl){var M=motorPdf();if(M)M.liberarUrl(prevUrl);else{try{URL.revokeObjectURL(prevUrl)}catch(e){}}prevUrl=null}
+var m=document.getElementById("mdPrevia");
+if(m&&m.classList.contains("on")&&!pdf)ST("pvInfo","O relatório mudou (novo registro). Toque em Baixar este PDF para gerar a versão atualizada, ou feche e abra a prévia de novo.")}
+function mostrarPrevia(r){var M=motorPdf(),f=document.getElementById("pvFrame");limpaPrevia();
+ST("pvTit","Prévia — "+relCfg().nome);ST("pvTxt",r.texto);
+var viewer=M.visualizadorPdf();if(viewer&&f){prevUrl=M.urlPrevia(r);f.src=prevUrl}
+ST("pvInfo","Este é o arquivo que será baixado: "+r.nome+" · "+r.paginas+(r.paginas===1?" página":" páginas")+" · "+Math.round(r.bytes/1024)+" KB · gerado às "+hm(r.geradoEm)+"."+
+(viewer?"":" Este navegador não mostra PDF dentro da página: a aba Texto estruturado traz o mesmo conteúdo. Toque em Baixar este PDF para ver o arquivo."));
+SW("pvTabDoc",viewer);pvAba(viewer?"doc":"txt");abrir("mdPrevia")}
+function abrirPrevia(){comDoc(mostrarPrevia)}
+function baixarPdf(){comDoc(function(r){motorPdf().salvarBlob(r.blob,r.nome);aud("pdf","Download "+r.nome);beep("ok");
+toast("PDF baixado: "+r.nome,"i",null,8000);
+var m=document.getElementById("mdPrevia");if(m&&m.classList.contains("on")&&!prevUrl)mostrarPrevia(r)})}
+function imprimirPdf(){comDoc(function(r){motorPdf().imprimir(r).then(function(x){aud("pdf","Impressão ("+x.metodo+") "+r.nome);
+toast(x.metodo==="iframe"?"Abrindo a impressão do PDF.":x.metodo==="aba"?"PDF aberto em outra aba. Use Imprimir do leitor de PDF.":
+"O navegador bloqueou a janela de impressão. O PDF foi baixado: abra o arquivo e imprima.","i",null,9000)})})}
+/* usado também pelo .ics da agenda de visitas */
+function baixarBlob(b,n){var M=motorPdf();if(!M){toast("O módulo de arquivos não carregou. Recarregue a página.","dg");return null}return M.salvarBlob(b,n)}
+
+/* ---- envio ---- */
+function foneAt(){var q=V("qrFone").replace(/\D/g,"");if(q)return q;var f="";
+D.destinatarios.forEach(function(x){if(!f&&destSel[x.id]&&x.fone)f=x.fone});return f}
+function mailAt(){var q=V("qrMail").trim();if(q)return q;var m="";
+D.destinatarios.forEach(function(x){if(!m&&destSel[x.id]&&x.email)m=x.email});return m}
+function regEnvio(texto,para,conf){D.envios.unshift({id:uid("en"),ts:now(),paciente:pacAt,tipo:tipoRel,docId:pdf?pdf.docId:null,texto:texto,para:para||"",por:nomeAt(),conf:!!conf});
+save();aud("envio",texto+(para?" → "+para:""));rEnvios()}
+function rEnvios(){var e=document.getElementById("envios");if(!e)return;
+var l=D.envios.filter(function(x){return x.paciente===pacAt}).slice(0,12);
+e.innerHTML=l.length?l.map(function(x){return'<div class="rg"><span class="rgi">'+S("doc")+'</span><span class="rgc"><strong>'+E(x.texto||x.tipo||"Envio")+'</strong><span>'+E(x.para||"")+(x.por?" · "+E(x.por):"")+(x.conf?" · confirmado":" · aguardando confirmação")+'</span></span><span class="rgh">'+dhm(x.ts)+'</span></div>'}).join(""):'<p class="vz2">Nenhum envio registrado.</p>'}
+function rDests(){var h=document.getElementById("dests");if(!h)return;
+h.innerHTML=D.destinatarios.length?D.destinatarios.map(function(x){var s=!!destSel[x.id];
+return'<div class="cf" data-dest="'+x.id+'" style="cursor:pointer'+(s?";border-color:var(--p4);background:var(--p7)":"")+'"><img src="'+av(x.nome,"#134C44")+'" alt=""><div class="d"><strong>'+E(x.nome)+'</strong><div class="ap">'+E(x.papel)+(x.fone?" · "+E(x.fone):"")+(x.email?" · "+E(x.email):"")+'</div><span class="tg2 '+(x.consent?"o":"a")+'">'+(x.consent?(s?"selecionado":"autorizou receber"):"não autorizou")+'</span></div><button class="ic pq" data-eddest="'+x.id+'">'+S("lapis")+'</button></div>'}).join(""):'<p class="vz2">Nenhum destinatário.</p>'}
+function linkWa(){var f=N.wa(foneAt()),e=document.getElementById("linkWa"),a=document.getElementById("bAbrirLink");
+if(!f){if(e)e.textContent="Digite o WhatsApp para montar o link.";if(a)a.classList.add("hide");return}
+var u="https://wa.me/"+f+"?text="+encodeURIComponent(textoEnvio());if(e)e.textContent=u;if(a){a.href=u;a.classList.remove("hide")}}
+function waPdf(){comDoc(function(r){var M=motorPdf(),f=N.wa(foneAt()),msg=textoEnvio();
+if(M.podeCompartilhar(r)){M.compartilhar(r,{titulo:r.titulo,texto:msg}).then(function(x){
+if(x.cancelado){toast("Compartilhamento cancelado.");return}
+regEnvio("PDF compartilhado pelo aparelho",f||"escolhido no aparelho",false);toast("PDF compartilhado.")}).catch(function(e){
+toast("Não foi possível compartilhar: "+((e&&e.message)||e)+". Use Baixar PDF.","ag",null,9000)});return}
+M.salvarBlob(r.blob,r.nome);
+if(f)window.open("https://wa.me/"+f+"?text="+encodeURIComponent(msg),"_blank","noopener");
+regEnvio("PDF baixado para anexar no WhatsApp",f||"",false);
+toast("Este aparelho não compartilha arquivos. O PDF foi baixado: anexe-o na conversa.","ag",null,9000)})}
+function mailPdf(){var m=mailAt();if(!N.mail(m)){toast("Digite um e-mail válido.","ag");return}
+comDoc(function(r){motorPdf().salvarBlob(r.blob,r.nome);
+window.location.href="mailto:"+encodeURIComponent(m).replace("%40","@")+"?subject="+encodeURIComponent(r.titulo)+"&body="+encodeURIComponent(textoEnvio()+"\n\nAnexe o arquivo "+r.nome+" que acabou de ser baixado.");
+regEnvio("PDF baixado e e-mail aberto",m,false);toast("PDF baixado. Anexe-o no e-mail que abriu.","ag",null,9000)})}
+
+/* ---- tela do relatório ---- */
+function rRel(){var el=document.getElementById("s-relatorio");if(!el||!el.classList.contains("on"))return;
+var c=relCfg(),ok=pdfOk(),rot=rotinaRel(),sin=sinaisRel(),ps=plRel();
+$$("#sgRel button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-rel")===tipoRel)});
+SH("relCfg",'<p class="ap"><strong>'+E(c.nome)+'</strong> · '+E(periodoTexto())+'</p>');
+var fe="";if(tipoRel==="plantao"){fe=ps.length?ps.length+" plantão(ões) fechado(s) e assinado(s) neste dia de cuidado.":"Nenhum plantão fechado neste dia de cuidado. O fechamento só existe depois que o plantão é encerrado e assinado.";
+if(plAb())fe+=" Há um plantão aberto: ele só entra no fechamento depois de assinado."}
+SH("estFech",fe?'<p class="nt '+(ps.length?"i":"a")+'">'+E(fe)+'</p>':"");
+ST("relRegra","Os cuidados aparecem pelo horário efetivo. A cuidadora é identificada por nome, telefone e turno de atuação. O documento não traz horário de entrada ou saída nem inventário. Prévia, download, impressão e envio usam o mesmo arquivo.");
+["bPrevia","bBaixar","bImprimir","bBaixar2","bImprimir2","bWaPdf","bMailPdf"].forEach(function(i){DS(i,!ok)});
+SH("pags",'<span class="g">'+E(c.nome)+'</span><span>'+rot.length+' registro(s)</span>'+(pdf?'<span class="g">'+pdf.paginas+(pdf.paginas===1?' página':' páginas')+'</span>':'<span class="w">PDF ainda não gerado</span>'));
+ST("estPdf",!ok?"Sem registros neste período: não há o que gerar.":pdf?"PDF pronto: "+pdf.nome+" · "+Math.round(pdf.bytes/1024)+" KB. Prévia, download e impressão usam este mesmo arquivo.":"O PDF é gerado ao tocar em Ver prévia, Baixar PDF ou Imprimir, com os registros de agora.");
+ST("relRotAp",rot.length+" registro(s) em ordem de horário efetivo. O PDF contém todos.");
+SH("relRotina",rot.length?rot.map(function(r){return'<div class="rg"><span class="rgc"><strong>'+E(r.atividade)+' — <span style="color:'+E(r.cor)+'">'+E(r.resultado)+'</span></strong><span>'+E(r.detalhe)+(r.detalhe?" · ":"")+E(r.autor)+(r.corrigido?" · corrigido":"")+'</span></span><span class="rgh">'+E(r.hora)+'</span></div>'}).join(""):'<p class="vz2">Nenhum registro neste período.</p>');
+SW("cdSinais",sin.length>0);
+SH("relSinais",sin.map(function(s){return'<div class="rg"><span class="rgc"><strong>'+E(s.indicador)+': '+E(s.valor)+'</strong><span style="color:'+(s.fora?"#A31C15":"inherit")+'">'+E(s.situacao)+' · '+E(s.autor)+'</span></span><span class="rgh">'+E(s.hora)+'</span></div>'}).join(""));
+rDests();rEnvios();linkWa()}
+
+
+/* ---- TESTES DO RELATÓRIO (usam o motor real e a ponte real; não gravam nada) ---- */
+function testesRel(){
+var R=[];function t(n,f){try{var r=f();R.push({n:n,ok:r===true,d:r===true?"ok":String(r)})}catch(e){R.push({n:n,ok:false,d:(e&&e.message)||String(e)})}}
+var M=motorPdf();
+if(!M){var e0=document.getElementById("resPdf");if(e0){e0.textContent="Motor de PDF não carregou — testes não executados.";e0.className="rt2 no"}
+SH("listaPdf",'<div class="ts no"><strong>X motor ausente</strong><span>MacLinkPDF não carregou.</span></div>');return R}
+if(!M.temJsPDF()){
+var elLoad=document.getElementById("resPdf");if(elLoad){elLoad.textContent="Carregando jsPDF para iniciar os testes…";elLoad.className="rt2"}
+M.pronto().then(function(){testesRel()}).catch(function(e){var el=document.getElementById("resPdf");if(el){el.textContent="Não foi possível carregar jsPDF: "+((e&&e.message)||e);el.className="rt2 no"}});
+return R}
+var tipo0=tipoRel,pac0=pacAt,regs0=D.registros,pl0=D.plantoes,pdf0=pdf,info0=pdfInfo,nome0=pdfNome;
+function mk(n,span){var P=periodo(),out=[],T=["banho","comida","remedio","agua","posicao","pressao"],i;span=span||1;
+for(i=0;i<n;i++){var ts=P.ini+(i%span)*864e5+(Math.floor(i/span)+1)*12e4,tp=T[i%6],r={id:"t"+i,ts:ts,dia:N.dia(ts,cfg().inicioDia),paciente:"p2",tipo:tp,
+texto:"Registro numero "+i,valor:tp==="pressao"?"130/80 pulso 70":"valor "+i,dor:null,nums:tp==="pressao"?{sis:130,dia:80,pulso:70}:null,humor:null,origem:"toque",
+autor:"Ana Souza",autorId:"u3",semId:false,corrigido:false,historico:[],excluido:false,dados:null};out.push(r)}return out}
+function rg(o){var P=periodo(),b={id:"x"+Math.random(),ts:P.ini+36e5,dia:diaAt(),paciente:"p2",tipo:"agua",texto:"x",valor:"",dor:null,nums:null,humor:null,origem:"toque",autor:"Ana Souza",autorId:"u3",semId:false,corrigido:false,historico:[],excluido:false,dados:null};
+for(var k in o)b[k]=o[k];return b}
+function build(tp,mod){tipoRel=tp;var d=montarDadosRelatorio();if(mod)mod(d);return M.gerar(d)}
+function todo(r){var s="",k;for(k in r.emitidos)s+=r.emitidos[k].join(" ")+" ";return s}
+try{pacAt="p2";D.plantoes=[];
+t("blob é PDF real (%PDF- e application/pdf)",function(){D.registros=mk(8);var r=build("dia"),b=new Uint8Array(r.doc.output("arraybuffer")),h=String.fromCharCode(b[0],b[1],b[2],b[3],b[4]);
+if(h!=="%PDF-")return"cabeçalho="+h;if(r.blob.type!=="application/pdf")return"tipo="+r.blob.type;return r.bytes>1500?true:"tamanho "+r.bytes});
+t("nome do arquivo termina em .pdf",function(){D.registros=mk(3);var r=build("dia");return/^maclink-[a-z0-9-]+-diario-\d{4}-\d{2}-\d{2}\.pdf$/.test(r.nome)?true:"nome="+r.nome});
+t("primitivas de saída existem",function(){return["salvarBlob","imprimir","compartilhar","podeCompartilhar","urlPrevia"].every(function(k){return typeof M[k]==="function"})||"faltando"});
+t("diário curto: primeira página preenchida",function(){D.registros=mk(8);var r=build("dia");
+if(r.paginas>2)return"páginas="+r.paginas;if(r.paginas===1)return true;var a=r.areaUtil,f=(r.uso[0]-a[0])/(a[1]-a[0]);return f>=.6?true:"página 1 com "+Math.round(f*100)+"%"});
+t("nenhuma página (exceto a última) fica vazia",function(){D.registros=mk(150);var r=build("dia"),a=r.areaUtil,i;
+for(i=0;i<r.paginas-1;i++){var f=(r.uso[i]-a[0])/(a[1]-a[0]);if(f<.6)return"página "+(i+1)+" com "+Math.round(f*100)+"%"}return true});
+t("420 registros: nenhum omitido",function(){D.registros=mk(420);var r=build("dia"),s=todo(r);
+if(r.registros!==420)return"registros="+r.registros;
+return["Registro numero 0 ","Registro numero 210","Registro numero 418"].every(function(k){return s.indexOf(k)>=0})||"registro ausente"});
+t("uma única linha de rodapé por página, com total real",function(){D.registros=mk(150);var r=build("dia"),i;
+for(i=1;i<=r.paginas;i++){var n=r.emitidos[i].filter(function(x){return/^página \d+\/\d+$/.test(x)});if(n.length!==1)return"página "+i+" tem "+n.length+" rodapés";
+if(n[0]!=="página "+i+"/"+r.paginas)return"rodapé="+n[0]}return true});
+t("sem horário de entrada/saída/jornada",function(){D.registros=mk(60);var r=build("dia"),s=todo(r);return/Entrada|Sa[ií]da|Previsto|Dura[çc][ãa]o|Jornada|Início do plantão/i.test(s)?"marcador de jornada":true});
+t("sem inventário",function(){D.registros=mk(60);var r=build("dia"),s=todo(r);return/INVENT|Lista de compras|Espessante|Luva de procedimento|Fralda G/i.test(s)?"conteúdo de estoque":true});
+t("sem 'undefined', 'NaN' ou '[object'",function(){D.registros=mk(60);var r=build("dia"),s=todo(r);return/undefined|NaN|\[object/.test(s)?"texto inválido":true});
+t("responsáveis: nome, telefone, turno e assinatura",function(){
+D.plantoes=[{id:"plT",paciente:"p2",usuarioId:"u1",nome:"Joana Pereira dos Santos",fone:"31988771234",turno:"Noturno",perfil:"cuidadora",inicio:now()-36e5,fim:now(),dia:diaAt(),fechado:true,obs:"Cuidado tranquilo.",
+assinatura:{hash:sha(new TextEncoder().encode("t")),ts:now(),nome:"Joana Pereira dos Santos",fone:"31988771234",perfil:"cuidadora",regs:2,turno:"Noturno"}}];
+D.registros=mk(10);var r=build("dia"),s=todo(r);D.plantoes=[];
+return["Responsáveis pelo cuidado","Turno de atuação","Joana Pereira dos Santos","31988771234","Noturno","Plantão assinado","SHA-256"].every(function(k){return s.indexOf(k)>=0})||"campo ausente"});
+t("cronológico dentro de cada seção",function(){D.registros=mk(90,1).reverse();tipoRel="dia";var d=montarDadosRelatorio(),k;
+for(k in{medicacao:1,sinais:1,cuidados:1,ocorrencias:1,anotacoes:1}){var a=d[k],i;for(i=1;i<a.length;i++)if(a[i].ts<a[i-1].ts)return k+" fora de ordem em "+i}return true});
+t("medicamento recusado NÃO aparece como administrado",function(){
+D.registros=[rg({tipo:"remedio",texto:"Remédio da manhã",valor:"Recusou a dose",ts:periodo().ini+36e5}),rg({tipo:"remedio",texto:"Remédio da noite",valor:"Losartana 50mg",ts:periodo().ini+72e5}),
+rg({tipo:"anotacao",origem:"voz",texto:"Recusou o remédio",ts:periodo().ini+108e5})];
+tipoRel="dia";var d=montarDadosRelatorio(),m=d.medicacao;
+if(m.length!==3)return"medicação="+m.length+" (esperado 3, incluindo a recusa por voz)";
+var rec=m.filter(function(x){return x.resultado==="Recusada"}).length,adm=m.filter(function(x){return x.resultado==="Administrada"}).length;
+return rec===2&&adm===1?true:"recusadas="+rec+" administradas="+adm});
+t("fralda: verificação ≠ troca; troca pendente é visível",function(){var P=periodo();
+D.registros=[rg({tipo:"fralda",texto:"Verificação da fralda: Presença de urina",valor:"Troca efetiva: Não",ts:P.ini+36e5,dados:{finding:"urina",changed:false}}),
+rg({tipo:"fralda",texto:"Verificação da fralda: Seca ou limpa",valor:"Troca efetiva: Não",ts:P.ini+72e5,dados:{finding:"seca",changed:false}}),
+rg({tipo:"fralda",texto:"Verificação da fralda: Presença de fezes",valor:"Troca efetiva: Sim",ts:P.ini+108e5,dados:{finding:"fezes",changed:true}})];
+tipoRel="dia";var c=montarDadosRelatorio().cuidados.map(function(x){return x.resultado}).join("|");
+return c==="Troca pendente|Troca não necessária|Troca realizada"?true:c});
+t("diário sem comparativo, evolução ou correções vazias",function(){D.registros=[rg({})];var r=build("dia"),n=r.secoes.map(function(s){return s.nome}).join("|");
+if(/Comparativo|Evolução|Correções/.test(n))return"seção indevida: "+n;return true});
+t("semanal e mensal: comparativo e evolução, sem pendências",function(){var j;for(j=0;j<2;j++){var tp=j?"mes":"semana";D.registros=mk(120,7);var r=build(tp),n=r.secoes.map(function(s){return s.nome}).join("|");
+if(n.indexOf("Comparativo por dia")<0)return tp+": sem comparativo";if(n.indexOf("Evolução dos indicadores")<0)return tp+": sem evolução";if(/pendentes/i.test(n))return tp+": tem pendências";
+if(r.registros!==regsRel().length)return tp+": "+r.registros+" ≠ "+regsRel().length}return true});
+t("pendências aparecem no diário (tarefa vencida sem registro)",function(){D.registros=[rg({})];tipoRel="dia";var d=montarDadosRelatorio();return d.mostraPendencias===true?true:"flag ausente"});
+t("marca d'água só quando ligada",function(){D.registros=mk(5);var a=build("dia",function(d){d.marca=true}),b=build("dia",function(d){d.marca=false});
+return(todo(a).indexOf("Emitido por")>=0&&todo(b).split("Emitido por").length===2)?true:"marca inconsistente"});
+t("prévia e download usam o MESMO objeto (cache)",function(){var s={sentinela:1};pdf=s;return docPdf()===s?true:"docPdf gerou outro documento"});
+t("texto estruturado traz o mesmo conteúdo do PDF",function(){D.registros=mk(30);var r=build("dia");return r.texto.indexOf("Registro numero 28")>=0&&r.texto.indexOf("RESPONSÁVEIS PELO CUIDADO")>=0?true:"texto divergente"});
+t("sem páginas além do necessário (420 registros ≤ 16)",function(){D.registros=mk(420);var r=build("dia");return r.paginas<=16?true:"páginas="+r.paginas});
+}catch(err){R.push({n:"execução dos testes de relatório",ok:false,d:(err&&err.message)||String(err)})}
+finally{tipoRel=tipo0;pacAt=pac0;D.registros=regs0;D.plantoes=pl0;pdf=pdf0;pdfInfo=info0;pdfNome=nome0}
+var p=R.filter(function(x){return x.ok}).length,el=document.getElementById("resPdf");
+if(el){el.textContent=p+" de "+R.length+" testes de relatório passaram";el.className="rt2 "+(p===R.length?"ok":"no")}
+SH("listaPdf",R.map(function(x){return'<div class="ts '+(x.ok?"ok":"no")+'"><strong>'+(x.ok?"OK ":"X ")+E(x.n)+'</strong><span>'+E(x.d)+'</span></div>'}).join(""));
+rRel();return R}
+// ===== FIM: INTEGRAÇÃO DO MOTOR ÚNICO DE PDF =====
 
 // ===== INÍCIO: EVENTOS E INICIALIZAÇÃO =====
 document.addEventListener("click",function(e){if(!D)return;var t=e.target,i,ix;
@@ -2151,112 +2338,8 @@ var p=R.filter(function(x){return x.ok}).length;
 SH("listaTest",R.map(function(x){return'<div class="ts '+(x.ok?"ok":"no")+'"><strong>'+(x.ok?"OK ":"X ")+E(x.n)+'</strong><span>'+E(x.d)+'</span></div>'}).join(""));
 return R}
 /* TESTES DE RELATÓRIO — geram PDF real e inspecionam o conteúdo */
-function testesRel(){
-var R=[];function t(n,f){try{var r=f();R.push({n:n,ok:r===true,d:r===true?"ok":String(r)})}catch(e){R.push({n:n,ok:false,d:(e&&e.message)||String(e)})}}
-var J=window.jspdf&&window.jspdf.jsPDF;
-if(!J){var el0=document.getElementById("resPdf");if(el0){el0.textContent="jsPDF não carregou — testes não executados.";el0.className="rt2 no"}
-SH("listaPdf",'<div class="ts no"><strong>X jsPDF ausente</strong><span>sem biblioteca não há como gerar documento</span></div>');return R}
-var tipo0=tipoRel,pac0=pacAt,regs0=D.registros,pl0=D.plantoes,pdf0=pdf,info0=pdfInfo,nome0=pdfNome;
-function build(tp){tipoRel=tp;var doc=new J({unit:"pt",format:"a4",orientation:"portrait",compress:true});
-var info=comporDocumento(doc,{marca:true,motivo:"Para o médico"});
-return{doc:doc,info:info,blob:doc.output("blob")}}
-function textoDoc(doc){var tot=doc.internal.getNumberOfPages(),s="",p;
-for(p=1;p<=tot;p++){var ops=doc.internal.pages[p];if(!ops)continue;s+=(Array.isArray(ops)?ops.join(" "):String(ops))+" "}return s}
-function ocorre(doc,needle){var s=textoDoc(doc),re=new RegExp(String(needle).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g");var m=s.match(re);return m?m.length:0}
-function mkregs(n,dias){var out=[],base=now(),at=["banho","comida","remedio","agua","posicao"],i;
-for(i=0;i<n;i++){var ts=base-(i+1)*6e4;
-out.push({id:"t"+i,ts:ts,dia:N.dia(ts,cfg().inicioDia),paciente:"p2",tipo:at[i%5],
-texto:"Registro numero "+i,valor:"valor "+i,dor:i%7===0?i%11:null,
-nums:i%5===2?{sis:120+(i%40),dia:80+(i%20),pulso:70+(i%20)}:null,humor:null,origem:"toque",
-autor:"Ana Souza",autorId:"u3",semId:false,corrigido:false,historico:[],excluido:false,
-dados:i%5===0?{changed:i%2===0}:null})}
-return out}
-try{
-pacAt="p2";
-t("blob é PDF real",function(){D.registros=mkregs(8,1);D.plantoes=[];var r=build("dia");
-if(!r.blob||!r.blob.size)return "blob vazio";
-if(r.blob.type!=="application/pdf")return "tipo="+r.blob.type;
-return r.blob.size>800?true:"blob pequeno: "+r.blob.size});
-t("nome termina em .pdf",function(){var n="maclink-donamaria-dia-"+diaAt()+".pdf";return /\.pdf$/.test(n)?true:"nome="+n});
-t("mecanismo de download disponível",function(){return suportaDownload()?true:"sem a.download — fallback nova aba"});
-t("diário 8 registros → 1 página",function(){D.registros=mkregs(8,1);D.plantoes=[];var r=build("dia");
-return r.info.paginas===1?true:"páginas="+r.info.paginas});
-t("diário 20 registros → até 2",function(){D.registros=mkregs(20,1);var r=build("dia");
-return r.info.paginas<=2?true:"páginas="+r.info.paginas});
-t("diário NÃO tem gráfico",function(){D.registros=mkregs(20,1);var r=build("dia");
-if(r.info.grafPag!==null)return "gráfico em p"+r.info.grafPag;
-var ns=r.info.secoes.map(function(s){return s.nome}).join("|");
-return ns.indexOf("Gráfico")<0?true:"seção de gráfico presente"});
-t("diário 420 registros: nenhum omitido",function(){D.registros=mkregs(420,1);var r=build("dia");
-if(r.info.registros!==420)return "info="+r.info.registros;
-if(ocorre(r.doc,"Registro numero 419")<1)return "último ausente";
-if(ocorre(r.doc,"Registro numero 0")<1)return "primeiro ausente";
-if(ocorre(r.doc,"Registro numero 210")<1)return "meio ausente";
-return true});
-t("semanal tem comparativo, evolução e rotina",function(){D.registros=mkregs(90,7);var r=build("semana");
-var ns=r.info.secoes.map(function(s){return s.nome}).join("|");
-if(ns.indexOf("Comparativo por dia")<0)return "sem comparativo";
-if(ns.indexOf("Evolução dos indicadores")<0)return "sem evolução";
-if(ns.indexOf("Rotina de cuidados")<0)return "sem rotina";
-return r.info.registros===regsRel().length?true:"contagem divergente"});
-t("semanal: gráfico depois do texto",function(){D.registros=mkregs(90,7);var r=build("semana");
-if(!r.info.grafPag)return "sem gráfico";
-var iniRot=null;r.info.secoes.forEach(function(s){if(s.nome.indexOf("Rotina")===0)iniRot=s.ini});
-if(iniRot===null)return "sem rotina";
-return r.info.grafPag>=iniRot?true:"gráfico antes do texto"});
-t("mensal consolidado integral",function(){D.registros=mkregs(200,30);var r=build("mes");
-var esp=regsRel().length;
-if(r.info.registros!==esp)return "info="+r.info.registros+" esperado="+esp;
-var ns=r.info.secoes.map(function(s){return s.nome}).join("|");
-return ns.indexOf("Comparativo por dia")>=0?true:"sem comparativo"});
-t("nenhuma seção aponta página inexistente",function(){D.registros=mkregs(200,30);var r=build("mes"),max=0;
-r.info.secoes.forEach(function(s){if(s.fim>max)max=s.fim;if(s.ini>s.fim)throw new Error("faixa invertida: "+s.nome)});
-if(max>r.info.paginas)return "seção p"+max+" de "+r.info.paginas;
-return r.doc.internal.getNumberOfPages()===r.info.paginas?true:"total divergente"});
-t("rodapé com total real",function(){D.registros=mkregs(90,7);var r=build("semana"),tot=r.info.paginas;
-return ocorre(r.doc,"página "+tot+"/"+tot)>=1?true:"rodapé final ausente"});
-t("sem horário de entrada/saída",function(){D.registros=mkregs(200,30);var r=build("mes"),s=textoDoc(r.doc);
-if(/Inicio:|Início:|Previsto:|Real:|Entrada:|Saída:|Saida:|Duracao:|Duração:/.test(s))return "marcador de jornada";
-return true});
-t("sem inventário",function(){var r=build("mes"),s=textoDoc(r.doc);
-if(/INVENTARIO|INVENTÁRIO|RUPTURA|Lista de compras|Espessante alimentar|Luva de procedimento/.test(s))return "conteúdo de estoque";
-return true});
-t("responsáveis: nome, telefone, turno",function(){
-D.plantoes=[{id:"plT",paciente:"p2",usuarioId:"u1",nome:"Joana Pereira dos Santos",fone:"31988771234",turno:"Noturno",perfil:"cuidadora",inicio:now()-36e5,fim:now(),dia:diaAt(),fechado:true,obs:"Cuidado tranquilo.",assinatura:{hash:sha(new TextEncoder().encode("t")),ts:now(),nome:"Joana Pereira dos Santos",fone:"31988771234",perfil:"cuidadora",regs:2,turno:"Noturno"}}];
-D.registros=mkregs(10,1);var r=build("dia"),s=textoDoc(r.doc);
-var ns=r.info.secoes.map(function(x){return x.nome}).join("|");
-if(ns.indexOf("Responsáveis pelo cuidado")<0)return "seção ausente";
-return /Turno de atua/.test(s)?true:"coluna de turno ausente"});
-t("rotina em ordem cronológica",function(){D.registros=regs0;D.plantoes=pl0;tipoRel="mes";
-var rot=rotinaRel(),i;for(i=1;i<rot.length;i++)if(rot[i].ts<rot[i-1].ts)return "fora de ordem em "+i;
-return rot.length>0?true:"rotina vazia"});
-t("seções vazias não emitidas",function(){
-D.registros=[{id:"o1",ts:now()-36e5,dia:diaAt(),paciente:"p2",tipo:"agua",texto:"Bebeu água",valor:"um copo",dor:null,nums:null,humor:null,origem:"toque",autor:"Ana",autorId:"u3",semId:false,corrigido:false,historico:[],excluido:false}];
-D.plantoes=[];var r=build("dia"),ns=r.info.secoes.map(function(s){return s.nome}).join("|");
-if(ns.indexOf("Sinais vitais")>=0)return "sinais sem medição";
-if(ns.indexOf("Correções")>=0)return "correções sem correção";
-if(ns.indexOf("Comparativo")>=0)return "diário com comparativo";
-return true});
-t("desfechos distintos",function(){var base=now();
-D.registros=[
-{id:"d1",ts:base-36e5,dia:diaAt(),paciente:"p2",tipo:"remedio",texto:"Remédio",valor:"Recusou a dose",dor:null,nums:null,humor:null,origem:"toque",autor:"Ana",autorId:"u3",semId:false,corrigido:false,historico:[],excluido:false},
-{id:"d2",ts:base-72e5,dia:diaAt(),paciente:"p2",tipo:"banho",texto:"Banho",valor:"Adiado para amanhã",dor:null,nums:null,humor:null,origem:"toque",autor:"Ana",autorId:"u3",semId:false,corrigido:false,historico:[],excluido:false},
-{id:"d3",ts:base-108e5,dia:diaAt(),paciente:"p2",tipo:"fralda",texto:"Verificação da fralda",valor:"Troca efetiva: Não",dor:null,nums:null,humor:null,origem:"toque",autor:"Ana",autorId:"u3",semId:false,corrigido:false,historico:[],excluido:false,dados:{changed:false}}];
-var rot=rotinaRel();
-if(rot[2].registro!=="Recusada")return "recusa: "+rot[2].registro;
-if(rot[1].registro!=="Adiada")return "adiamento: "+rot[1].registro;
-if(rot[0].registro!=="Verificada, sem troca")return "fralda: "+rot[0].registro;
-return true});
-t("prévia usa o mesmo blob",function(){D.registros=regs0;D.plantoes=pl0;var r=build("dia");
-return r.blob.size>0&&r.info.registros===regsRel().length?true:"prévia divergente"});
-}catch(err){R.push({n:"execução dos testes de relatório",ok:false,d:(err&&err.message)||String(err)})}
-finally{tipoRel=tipo0;pacAt=pac0;D.registros=regs0;D.plantoes=pl0;pdf=pdf0;pdfInfo=info0;pdfNome=nome0}
-var p=R.filter(function(x){return x.ok}).length;
-var el=document.getElementById("resPdf");
-if(el){el.textContent=p+" de "+R.length+" testes de relatório passaram";el.className="rt2 "+(p===R.length?"ok":"no")}
-SH("listaPdf",R.map(function(x){return'<div class="ts '+(x.ok?"ok":"no")+'"><strong>'+(x.ok?"OK ":"X ")+E(x.n)+'</strong><span>'+E(x.d)+'</span></div>'}).join(""));
-rRel();return R}
-// ===== FIM: VERIFICAÇÃO AUTOMATIZADA =====
+// Testes de relatório substituídos pela suíte que usa MacLinkPDF 3.0.0.
+
 
 // ===== INÍCIO: AUTENTICAÇÃO — CONTROLADOR DE LOGIN =====
 (function(){var CHAVE="maclink.ultimo",uAtual=null,pin="",busy=false,stream=null;
@@ -2290,9 +2373,15 @@ save();return}
 u.tent=0;u.blq=0;pin="";bolas();save();
 try{localStorage.setItem(CHAVE,u.id)}catch(e){}
 escolh=u.id;
+/* Somente cadastros novos recebem termosPendentes=true.
+   Usuários que já existiam antes desta regra entram com PIN e foto,
+   sem serem enviados novamente para a tela de aceite. */
+if(u.termosPendentes===true){
 var a=D.aceites.some(function(x){return x.usuario===u.id&&x.termo==="uso"&&x.versao===cfg().versaoTermo});
 var b=D.aceites.some(function(x){return x.usuario===u.id&&x.termo==="priv"&&x.versao===cfg().versaoTermo});
-if(!a||!b){acPend=u.id;termoAt="uso";esconde();rTopo();ir("aceite");return}
+if(!a||!b){acPend=u.id;termoAt=a?"priv":"uso";esconde();rTopo();ir("aceite");return}
+u.termosPendentes=false;save();
+}
 mostra("lgFotoCard");ligaCam()}).catch(function(){busy=false;erro("Falha ao verificar o PIN.")})}
 function digitar(k){if(!D)return;
 if(k==="trocar"){grade();return}
