@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#082521">
 <title>MacLink HomeCare · Copiloto do Cuidador</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/maclink-homecare-pdf.js" defer></script>
 <!-- ===== FIM: CONFIGURAÇÕES GERAIS ===== -->
 
 <!-- ===== INÍCIO: ESTILOS E INTERFACE ===== -->
@@ -340,18 +341,71 @@ table.pl td:first-child{border-radius:12px 12px 0 0!important}table.pl td:last-c
 table.pl td::before{content:attr(data-l);display:block;font-size:14px;color:var(--t3);font-weight:700}
 .pvFrame{height:60vh}}
 @media print{
-.topo,.fx,.ab,.md,.fl2,.gv,#lgScreen,.br,.lg2,button,select,input,textarea,.ac,.sg,.np,.fr,.pvTabs{display:none!important}
-body,html{display:block!important;height:auto!important;overflow:visible!important;background:#FFF!important}
-main{display:block!important;overflow:visible!important;padding:0!important}
-.tl{display:none!important}#s-relatorio{display:block!important}
-body.ev-print #s-evolucao{display:block!important}body.ev-print #s-relatorio{display:none!important}
-#s-relatorio .cl{grid-template-columns:1fr!important}
-#s-relatorio .cd,#s-evolucao .cd{border:0!important;padding:0!important;margin:0 0 12pt 0!important;box-shadow:none!important}
-#previaTxt,.bl{font-family:'Courier New',Consolas,monospace!important;font-size:8.6pt!important;line-height:1.45!important;white-space:pre-wrap!important;background:#FFF!important;border:0!important;padding:0!important;max-height:none!important;overflow:visible!important;color:#111!important}
-.relScroll{max-height:none!important;overflow:visible!important;border:0!important}
-.relTab{font-size:9pt!important}.relTab th{background:#EEE!important;color:#111!important;position:static!important}
-@page{size:A4;margin:15mm 13mm}}
-</style>
+*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+html,body{display:block!important;height:auto!important;min-height:0!important;
+overflow:visible!important;background:#FFF!important;color:#111!important;
+font-family:'Segoe UI',Roboto,Arial,sans-serif!important;font-size:10.5pt!important;
+line-height:1.5!important;margin:0!important;padding:0!important}
+header.topo,.fx,#lgScreen,nav.ab,.md,.gv,.fl2,#gav,#fls,.pvTabs,.pvWrap,.pvFrame,
+.pvWrapDoc,#pvTxt,#pvInfo,#bPrevia,#bBaixar,#bImprimir,#bBaixar2,#bImprimir2,
+#bWaPdf,#bMailPdf,#bLigar,#bJaEnviei,#bNovoDest,#relCfg,#estFech,#pags,#estPdf,
+#dests,#linkWa,#envios,#bCopiarLink,#bAbrirLink,
+#s-relatorio .ac,#s-relatorio .np,#s-relatorio .fr,#s-relatorio .sg,
+#s-relatorio .br,#s-relatorio .lg2,#s-relatorio .pp2,#s-relatorio .lb,
+#s-relatorio button,#s-relatorio select,#s-relatorio input,#s-relatorio textarea,
+#s-camera,#s-auditoria,#s-testes,#s-painel,#s-agora,#s-numeros,#s-estoque,
+#s-plano,#s-comida,#s-visitas,#s-passagem,#s-aceite,#s-cadastro{display:none!important}
+main{display:block!important;overflow:visible!important;padding:0!important;
+margin:0!important;max-width:none!important}
+main .tl{display:none!important}
+main #s-relatorio{display:block!important}
+#s-relatorio .cl{display:block!important;grid-template-columns:none!important}
+#s-relatorio .cl>div{display:block!important;width:100%!important}
+#s-relatorio .cd{border:0!important;box-shadow:none!important;padding:0!important;
+margin:0 0 14pt 0!important;page-break-inside:auto}
+#s-relatorio .cb h1{font-size:20pt!important;color:#082521!important;margin:0 0 4pt 0!important;
+padding-bottom:6pt!important;border-bottom:2pt solid #1A7365!important}
+#s-relatorio .cb p{font-size:9pt!important;color:#666!important;margin:0 0 14pt 0!important;
+max-width:100%!important}
+#s-relatorio .cd h2{font-size:12pt!important;color:#082521!important;margin:16pt 0 8pt 0!important;
+padding-bottom:4pt!important;border-bottom:1pt solid #BFDFD8!important;
+page-break-after:avoid;font-weight:700!important}
+/* CORREÇÃO D3+D4: neutraliza max-height inline dos logs */
+#s-relatorio .ln3{max-height:none!important;overflow:visible!important;
+display:block!important;padding:0!important;margin:0!important;gap:0!important}
+#s-relatorio .ln3 .rg{display:flex!important;align-items:center!important;
+justify-content:space-between!important;gap:8pt!important;border:0!important;
+border-bottom:.5pt solid #E5E5E5!important;border-radius:0!important;
+padding:5pt 0!important;margin:0!important;background:#FFF!important;
+page-break-inside:avoid;min-height:0!important;flex-wrap:nowrap!important}
+#s-relatorio .ln3 .rg:nth-child(even){background:#FAFCFB!important}
+#s-relatorio .ln3 .rg .rgc{flex:1 1 auto!important;min-width:0!important}
+#s-relatorio .ln3 .rg .rgc strong{font-size:10pt!important;color:#111!important;
+font-weight:600!important;display:block!important;line-height:1.35!important}
+#s-relatorio .ln3 .rg .rgc span{font-size:8.5pt!important;color:#666!important;
+display:block!important;line-height:1.35!important}
+#s-relatorio .ln3 .rg .rgh{flex:0 0 auto!important;font-size:9.5pt!important;
+color:#082521!important;font-weight:700!important;font-variant-numeric:tabular-nums!important;
+text-align:right!important}
+.bl{font-family:'Courier New',Consolas,monospace!important;font-size:8.5pt!important;
+line-height:1.45!important;white-space:pre-wrap!important;background:#FFF!important;
+border:0!important;padding:0!important;max-height:none!important;overflow:visible!important;
+color:#111!important;page-break-inside:auto}
+#s-relatorio table{width:100%!important;border-collapse:collapse!important;
+font-size:9.5pt!important;margin:6pt 0!important}
+#s-relatorio table th{background:#F0F4F3!important;color:#082521!important;
+border:.5pt solid #BFDFD8!important;padding:5pt 7pt!important;text-align:left!important;
+font-weight:700!important;font-size:9pt!important;text-transform:uppercase;letter-spacing:.3pt}
+#s-relatorio table td{border:.5pt solid #E0E0E0!important;padding:5pt 7pt!important;
+vertical-align:top!important;font-size:9.5pt!important}
+#s-relatorio table tr{page-break-inside:avoid}
+#s-relatorio table tr:nth-child(even) td{background:#FAFCFB!important}
+#s-relatorio .nt{border-left:3pt solid #1A7365!important;background:#F6FAF9!important;
+padding:6pt 8pt!important;margin:8pt 0!important;font-size:9pt!important;color:#333!important;
+page-break-inside:avoid}
+p,.nt,h1,h2,h3{page-break-inside:avoid;orphans:3;widows:3}
+@page{size:A4 portrait;margin:18mm 14mm 20mm 14mm}
+}
 <!-- ===== FIM: ESTILOS E INTERFACE ===== -->
 </head>
 <body>
